@@ -6,7 +6,7 @@ import { fixture, browser, browserErrors, args } from './nova_skin_appearance.br
 const output = resolve(args['--output']);
 mkdirSync(output, { recursive: true });
 const results = [];
-const modes = ['nova', 'poster', 'filmstrip', 'credits', 'credits_plus'];
+const modes = ['nova', 'poster', 'filmstrip', 'credits', 'credits_plus', 'mobile'];
 const real = { nativeFilter: true, nativeController: true, nativeScroll: true, nativeKeypad: true, count: 24 };
 const initial = [
   { title: 'Missing', source: 'missing', ghost: true },
@@ -61,14 +61,14 @@ async function update(page, list) {
 }
 async function captureContent(page) {
   await page.evaluate(() => {
-    const hero = document.querySelector('.nova-hero,.nova-bwa-hero,.bwa-hero');
+    const hero = document.querySelector('.nova-hero,.nova-bwa-hero,.bwa-hero,.nm-hero');
     window.originalContent = { cards: [...document.querySelectorAll('.nova-card')], hero, heroNodes: hero ? [...hero.querySelectorAll('*')] : [], list: document.querySelector('.nova__list') };
   });
 }
 async function sameContent(page) {
   assert.equal(await page.evaluate(() => {
     const cards = [...document.querySelectorAll('.nova-card')];
-    const hero = document.querySelector('.nova-hero,.nova-bwa-hero,.bwa-hero');
+    const hero = document.querySelector('.nova-hero,.nova-bwa-hero,.bwa-hero,.nm-hero');
     const heroNodes = hero ? [...hero.querySelectorAll('*')] : [];
     return originalContent.hero === hero && originalContent.heroNodes.length === heroNodes.length && heroNodes.every((node, index) => node === originalContent.heroNodes[index]) && originalContent.list === document.querySelector('.nova__list') &&
       cards.length === originalContent.cards.length && cards.every((node, index) => node === originalContent.cards[index]);

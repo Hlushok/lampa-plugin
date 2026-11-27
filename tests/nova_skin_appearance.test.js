@@ -10,7 +10,7 @@ const { pathToFileURL } = require('node:url');
 const runtimePath = path.join(__dirname, '..', 'scripts', 'nova-skin-appearance', 'runtime.js');
 const patchPath = path.join(__dirname, '..', 'scripts', 'nova-skin-appearance.mjs');
 const source = fs.readFileSync(path.join(__dirname, '..', 'nova_skin_premium.js'), 'utf8');
-const modes = ['native', 'nova', 'poster', 'filmstrip', 'credits', 'credits_plus'];
+const modes = ['native', 'nova', 'poster', 'filmstrip', 'credits', 'credits_plus', 'mobile'];
 
 function harness(initial = {}, access = true, css = '') {
   const storage = { language: 'uk', ...initial };
@@ -62,12 +62,12 @@ function harness(initial = {}, access = true, css = '') {
   };
 }
 
-test('appearance menu replaces the boolean toggle with six ordered Ukrainian choices', () => {
+test('appearance menu preserves the six choices and appends the opt-in mobile appearance', () => {
   const state = harness();
   assert.ok(state.setting, 'appearance select must replace the old boolean trigger');
   assert.equal(state.setting.param.type, 'select');
   assert.deepEqual(Object.keys(state.setting.param.values), modes);
-  assert.deepEqual(Object.values(state.setting.param.values), ['Рідний', 'Нова', 'Афіша', 'Плівка', 'Титри', 'Титри+']);
+  assert.deepEqual(Object.values(state.setting.param.values), ['Рідний', 'Нова', 'Афіша', 'Плівка', 'Титри', 'Титри+', 'Мобільний']);
   assert.equal(state.added.some(entry => entry.param.name === 'nova_skin_enabled'), false);
 });
 

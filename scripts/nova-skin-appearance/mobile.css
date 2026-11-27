@@ -1,0 +1,61 @@
+/* Opt-in mobile appearance. No global Lampa or other-appearance selectors. */
+.nova-mobile-scope{background:#101113;color:#f5f5f7}
+.nova-mobile-scope .nova-layout--mobile{display:block!important;width:100%;max-width:920px;margin:0 auto;padding:0 16px 28px;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f5f5f7}
+.nova-layout--mobile *{box-sizing:border-box}
+.nova-layout--mobile .nova__hero,.nova-layout--mobile .nova__rows,.nova-layout--mobile .nova__list{width:100%;max-width:100%;margin:0;padding:0}
+.nova-layout--mobile .nm-hero{display:block;margin:0;background:#101113;border:0;border-radius:0;overflow:hidden}
+.nova-layout--mobile .nm-art{position:relative;width:100%;aspect-ratio:16/9;background:#202126;overflow:hidden;border-radius:20px}
+.nova-layout--mobile .nm-art img{display:block;width:100%;height:100%;object-fit:cover}
+.nova-layout--mobile .nm-content{padding:20px 4px 0}
+.nova-layout--mobile .nm-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px;min-width:0}
+.nova-layout--mobile .nm-button,.nova-layout--mobile .nm-favorite{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:10px 16px;border:1px solid #46474f;border-radius:14px;background:#25262c;color:#f5f5f7;font:inherit;font-size:15px;font-weight:600;line-height:1.3;cursor:pointer;text-decoration:none;white-space:normal}
+.nova-layout--mobile .nm-play{flex:1 1 60%;background:#f5f5f7;color:#111216;border-color:transparent;font-weight:700;order:-1}
+.nova-layout--mobile .nm-title{margin:0 0 7px;font-size:29px;line-height:1.12;letter-spacing:-.025em;font-weight:750;overflow-wrap:anywhere}
+.nova-layout--mobile .nm-meta{color:#bfc1cb;font-size:14px;line-height:1.5}
+.nova-layout--mobile .nm-ratings{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0;font-size:13px;color:#bfc1cb}
+.nova-layout--mobile .nm-rating b{color:#f5f5f7;font-size:15px;margin-right:3px}
+.nova-layout--mobile .nm-summary{margin:16px 0 6px;color:#d6d7de;line-height:1.55;font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nova-layout--mobile .nm-summary--expanded{display:block;-webkit-line-clamp:unset}
+.nova-layout--mobile .nm-summary-actions .nm-button{padding-left:0;background:none;border-color:transparent;color:#b6c9ff}
+.nova-layout--mobile .nm-progress{height:3px;margin:14px 0 0;border-radius:3px;background:#42434b;overflow:hidden}
+.nova-layout--mobile .nm-progress>div{height:100%;background:#b6c9ff}
+.nova-mobile-scope .nova-layout--mobile .nova-toolbar{display:flex!important;flex-wrap:wrap;gap:8px;width:100%;padding:0;margin:20px 0 0;overflow:visible!important;height:auto!important}
+.nova-mobile-scope .nova-layout--mobile .nova-toolbar>.nova-chip{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;flex:1 1 calc(50% - 8px);max-width:100%;min-width:0;min-height:58px;margin:0!important;padding:9px 13px!important;border:1px solid #41434c!important;border-radius:14px;background:#25262c;color:#f5f5f7;font:inherit;cursor:pointer;white-space:normal}
+.nova-layout--mobile .nm-control-label{display:block;font-size:12px;color:#bfc1cb;margin-bottom:2px}
+.nova-layout--mobile .nova-chip__label{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:15px;line-height:1.3}
+.nova-layout--mobile .nova-chip__badge{font-size:11px;margin:2px 0 0}
+.nova-mobile-scope .nova-layout--mobile .nova-toolbar>.nm-control-secondary{flex:0 1 auto;min-height:44px;background:#191a1f;padding:7px 11px!important}
+.nova-layout--mobile .nm-section{margin:24px 4px 10px;font-size:21px;line-height:1.2;font-weight:700}
+.nova-mobile-scope .nova-layout--mobile .nova__list{display:block!important;margin:0;padding:0}
+.nova-mobile-scope .nova-layout--mobile .nm-episode{display:flex!important;align-items:center;gap:14px;width:100%!important;max-width:100%;min-height:100px;margin:0 0 8px;padding:10px!important;border:1px solid transparent;background:#1b1c21;color:#f5f5f7;border-radius:16px;text-align:left;font:inherit;white-space:normal;cursor:pointer}
+.nova-layout--mobile .nm-thumb{position:relative;display:block;width:116px;height:76px;flex:0 0 116px;background:#30323b;overflow:hidden;border-radius:10px}
+.nova-layout--mobile .nm-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.nova-layout--mobile .nm-number{position:absolute;top:5px;left:5px;max-width:calc(100% - 10px);padding:3px 5px;border-radius:5px;background:#15161adb;color:white;font-size:11px;line-height:1.2}
+.nova-layout--mobile .nm-seen{position:absolute;bottom:4px;right:5px;color:white;text-shadow:0 1px 4px #000}
+.nova-layout--mobile .nm-episode-body{display:block;flex:1;min-width:0}
+.nova-layout--mobile .nm-episode-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.nova-layout--mobile .nm-episode-meta{display:block;font-size:13px;color:#bfc1cb;margin:5px 0 0}
+.nova-layout--mobile .bwa-ep__prog{display:block;position:static;height:3px;margin-top:10px;background:#3b3c46;border-radius:3px;overflow:hidden}
+.nova-layout--mobile .bwa-ep__prog>i{display:block;height:100%;background:#b6c9ff}
+.nova-layout--mobile .nm-soon{opacity:.55;cursor:default}
+.nova-mobile-scope .nova-layout--mobile .nm-panel{display:flex!important;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:14px;background:#24252c;border:1px solid #494b55;border-radius:20px;box-shadow:0 10px 24px #0003}
+.nova-layout--mobile .nm-panel>.nova-chip{display:flex;align-items:center;flex:1 1 calc(50% - 8px);min-width:0;max-width:100%;min-height:44px;padding:10px;margin:0;border-radius:11px;background:#34353e;color:#f5f5f7;white-space:normal;cursor:pointer}
+.nova-layout--mobile .nm-panel .nm-panel-close{flex:0 0 100%;justify-content:flex-end;border:0;background:none;padding:0 2px 8px;color:#b6c9ff}
+.nova-layout--mobile .nm-panel .nova-chip--active{box-shadow:inset 0 0 0 2px #b6c9ff}
+.nova-layout--mobile .nm-panel .nova-chip--empty{opacity:.48}
+.nova-layout--mobile .nova-chip__dot{margin-left:auto;flex-shrink:0}
+.nova-mobile-scope .nova-layout--mobile .selector.focus,.nova-mobile-scope .nova-layout--mobile .selector:focus-visible{outline:2px solid #b6c9ff!important;outline-offset:2px;box-shadow:none;color:inherit}
+.nova-mobile-scope .nova-layout--mobile .nm-play.focus{color:#111216}
+.nova-layout--mobile .selector:active{filter:brightness(.85)}
+.nova-layout--mobile .nova-loading{margin:0;padding:14px 0;font-size:14px;color:#e3e4eb;background:none}
+.nova-layout--mobile .nova-loading__title{font-size:16px}
+.nova-layout--mobile .nova-loading__text{color:#bfc1cb;opacity:1}
+.nova-layout--mobile .nova-hero--loading .nm-favorite{display:none}
+.nova-layout--mobile .nm-actions>.nova-loading{flex:1 1 100%}
+.nova-layout--mobile .nova-note{display:block;padding:16px;background:#25262c;border-radius:16px}
+.nova-layout--mobile .nova-note__actions .nova-btn{display:inline-flex;min-height:44px;align-items:center;padding:10px;margin:8px 8px 0 0;background:#34353e;border-radius:12px}
+@supports ((backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px))){.nova-layout--mobile .nm-panel{background:rgba(36,37,44,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.nova-layout--mobile .nm-panel{background:#24252c!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media(prefers-reduced-motion:reduce){.nova-layout--mobile *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:360px){.nova-layout--mobile .nm-thumb{width:96px;flex-basis:96px;height:70px}.nova-layout--mobile .nm-episode{gap:10px}.nova-layout--mobile .nm-title{font-size:26px}}
+@media(min-width:700px){.nova-layout--mobile .nm-art{max-height:440px}.nova-layout--mobile .nm-content{padding:24px 8px 0}.nova-layout--mobile .nm-title{font-size:36px}.nova-layout--mobile .nova-toolbar>.nova-chip{flex-basis:calc(33% - 8px)}.nova-layout--mobile .nm-thumb{width:160px;flex-basis:160px;height:92px}}

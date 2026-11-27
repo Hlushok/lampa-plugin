@@ -55,5 +55,5 @@ export function buildAppearanceCss() {
   let resolved = css;
   for (let pass = 0; pass < 4; pass++) resolved = resolved.replace(/var\((--[\w-]+)\)/g, (match, key) => variables[key] || match);
   if (resolved.includes('var(--bwa-')) throw new Error('Unresolved BWA theme variable');
-  return resolved;
+  return resolved + '\n' + readFileSync(new URL('./mobile.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n').trim();
 }

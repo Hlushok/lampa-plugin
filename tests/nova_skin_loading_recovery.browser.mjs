@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { fixture, browser, browserErrors, args } from './nova_skin_appearance.browser.mjs';
 
-const modes = ['nova', 'poster', 'filmstrip', 'credits', 'credits_plus'];
+const modes = ['nova', 'poster', 'filmstrip', 'credits', 'credits_plus', 'mobile'];
 const sourceStates = [
   { title: 'Поточне', source: 'current', selected: true, ghost: true },
   { title: 'Без результату', source: 'empty', ghost: true },

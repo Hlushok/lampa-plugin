@@ -4,7 +4,7 @@ function installNovaAppearance(css) {
   var KEY = 'nova_skin_appearance';
   var ACCENT_KEY = 'nova_skin_accent';
   var ACCENTS = { lavender: [165, 180, 252], blue: [116, 185, 255], mint: [100, 216, 195], gold: [216, 181, 106], silver: [199, 205, 216] };
-  var ORDER = ['native', 'nova', 'poster', 'filmstrip', 'credits', 'credits_plus'];
+  var ORDER = ['native', 'nova', 'poster', 'filmstrip', 'credits', 'credits_plus', 'mobile'];
   var TEXT = {
     uk: { title: 'Оформлення', description: 'Вигляд картки та списку серій', names: ['Рідний', 'Нова', 'Афіша', 'Плівка', 'Титри', 'Титри+'], settings: 'Налаштування', close: 'Закрити', details: 'Докладніше', creators: 'Творці', cast: 'У ролях', studio: 'Студія', network: 'Канал', settingsHint: 'Оберіть рядок налаштувань і натисніть OK' },
     ru: { title: 'Оформление', description: 'Вид карточки и списка серий', names: ['Родной', 'Нова', 'Афиша', 'Плёнка', 'Титры', 'Титры+'], settings: 'Настройки', close: 'Закрыть', details: 'Подробнее', creators: 'Создатели', cast: 'В ролях', studio: 'Студия', network: 'Канал', settingsHint: 'Выберите строку настроек и нажмите OK' },
@@ -72,7 +72,7 @@ function installNovaAppearance(css) {
   function setting() {
     var text = words();
     var values = {};
-    ORDER.forEach(function (mode, index) { values[mode] = text.names[index]; });
+    ORDER.forEach(function (mode, index) { values[mode] = mode === 'mobile' ? (get('language', 'uk') === 'ru' ? 'Мобильный' : get('language', 'uk') === 'en' ? 'Mobile' : 'Мобільний') : text.names[index]; });
     return {
       component: 'nova_skin',
       param: { name: KEY, type: 'select', values: values, default: current() },
@@ -125,11 +125,11 @@ function installNovaAppearance(css) {
   toolbarFocused = function () {
     // The original Nova toolbar shortcut assumes a horizontal row. Columns
     // keep Nova's handlers but use Navigator's vertical geometry instead.
-    return !columns() && originalToolbarFocused.apply(this, arguments);
+    return !columns() && current() !== 'mobile' && originalToolbarFocused.apply(this, arguments);
   };
   function custom() { return enabled() && current() !== 'nova'; }
   function columns() { return current() === 'credits' || current() === 'credits_plus'; }
-  function fixed() { return custom() && current() !== 'poster'; }
+  function fixed() { return custom() && current() !== 'poster' && current() !== 'mobile'; }
 
   function focusable(box) {
     return box && box.length ? box.find('.selector').filter(function () {
@@ -218,6 +218,7 @@ function installNovaAppearance(css) {
 
   function frame() {
     if (!custom() || !ui.root) return;
+    if (current() === 'mobile') { mobileFrame(); return; }
     var mode = current();
     if (noGap === null) {
       var test = $('<div style="position:absolute;visibility:hidden;display:flex;flex-direction:column;row-gap:1px"><div></div><div></div></div>').appendTo(document.body);
@@ -418,6 +419,7 @@ function installNovaAppearance(css) {
   }
   function hero() {
     if (!custom() || !movie) return null;
+    if (current() === 'mobile') return mobileHero();
     frame();
     loadMetadata();
     var info = data(), target = nav ? null : pickResume(items), picture = artEnabled() ? heroArt() : '';
@@ -475,6 +477,7 @@ function installNovaAppearance(css) {
 
   function rows() {
     if (!custom() || !ui.rows) return;
+    if (current() === 'mobile') { mobileRows(); return; }
     frame();
     var poster = current() === 'poster';
     var nativeSearch = root.find('.filter--search').first();
@@ -552,6 +555,7 @@ function installNovaAppearance(css) {
   }
 
   function textCard(item) {
+    if (current() === 'mobile') return mobileCard(item);
     var mode = current(), card, art = ownArt(item) || (artEnabled() ? heroArt() : ''), q = quality(item.quality);
     if (mode === 'poster') {
       card = serial ? $('<div class="bwa-ep"><div class="bwa-ep__art"><span class="bwa-ep__badge"></span><span class="bwa-ep__mark"></span><span class="bwa-ep__scrim"></span><span class="bwa-ep__play">▶</span></div><div class="bwa-ep__body"><div class="bwa-ep__top"><div class="bwa-ep__title"></div><span class="bwa-ep__resume"></span><div class="bwa-ep__time"></div></div><div class="bwa-ep__sub"></div></div></div>') : $('<div class="bwa-voice"><span class="bwa-voice__q"></span><span class="bwa-voice__name"></span></div>');
@@ -631,6 +635,12 @@ function installNovaAppearance(css) {
       refreshCollection();
       return focus(seek(key));
     }
+    if (current() === 'mobile' && ui.mobileMore) {
+      ui.mobileMore = false;
+      mobileHero();
+      refreshCollection();
+      return focus(seek('appearance:details'));
+    }
     return false;
   }
 
@@ -709,7 +719,7 @@ function installNovaAppearance(css) {
     });
     return result;
   };
-  function clearScope() { if (root) root.removeClass('nova-bwa-scope nova-bwa-fixed nova-bwa-credits nova-bwa-no-gap'); }
+  function clearScope() { if (root) root.removeClass('nova-bwa-scope nova-bwa-fixed nova-bwa-credits nova-bwa-no-gap nova-mobile-scope'); }
   var originalRecover = searchRecover;
   searchRecover = function () { clearScope(); return originalRecover.apply(this, arguments); };
   var originalForget = forget;
