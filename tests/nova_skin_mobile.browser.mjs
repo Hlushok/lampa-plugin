@@ -24,7 +24,12 @@ try {
       assert.ok(await page.locator('.nm-title').textContent());
       assert.equal(await page.locator('.nm-play:visible').count(), 1);
       assert.equal(await page.locator('.nm-hero .selector[data-nova-focus="hero"]').count(), 1);
-      assert.equal(await page.locator('.nm-rating').count(), 1, 'only actual TMDB rating, no invented secondary scores');
+      assert.equal(await page.locator('.nm-rating').count(), 3, 'reference rating row keeps three equal cells');
+      assert.equal(await page.locator('.nm-rating--missing').count(), 2, 'missing scores are explicit dashes, never fabricated');
+      assert.equal(await page.locator('.nm-cover .nm-play').count(), 1, 'playback stays over the poster as in the reference');
+      assert.equal(await page.locator('.nm-favorite,.nm-section').count(), 0, 'no invented favorite block or episode heading');
+      assert.equal(await page.locator('.nm-episode').count(), 24, 'all collected episodes remain accessible without a hidden page selector');
+      assert.equal(await page.locator('[data-nova-focus="jump"]').count(), 0);
       assert.equal(await page.locator('.nm-art:visible').count(), width === 430 ? 0 : 1);
       const geometry = await page.evaluate(() => {
         const root = document.querySelector('.nova-layout--mobile');
@@ -34,6 +39,15 @@ try {
       });
       assert.equal(geometry.overflow, false, JSON.stringify(geometry));
       assert.ok(geometry.title <= width + 1);
+      const cover = await page.locator('.nm-cover').boundingBox();
+      if (width !== 430) assert.ok(Math.abs(cover.height / cover.width - .64) < .015, 'reference poster proportions');
+      const originalHero = await page.locator('.nm-hero').evaluate(node => { window.referenceHero = node; return !!node; });
+      assert.ok(originalHero);
+      await activate(page, '[data-nova-focus="mobile:view"]');
+      assert.equal(await page.locator('.nm-compact').count(), 1);
+      await activate(page, '[data-nova-focus="mobile:view"]');
+      assert.equal(await page.locator('.nm-compact').count(), 0);
+      assert.equal(await page.locator('.nm-hero').evaluate(node => node === referenceHero), true);
       await activate(page, '.nm-play');
       assert.equal(await page.evaluate(() => fixtureActions.filter(a => a[0] === 'play').length), 1, 'one click delegates one native playback');
       await activate(page, '[data-nova-focus="appearance:details"]');
@@ -42,6 +56,7 @@ try {
       assert.equal(await page.locator('.nm-summary--expanded').count(), 0);
       await activate(page, '[data-nova-focus="source"]');
       assert.equal(await page.locator('.nm-panel:visible').count(), 1);
+      assert.equal(await page.locator('dialog.nm-sheet[open]').count(), 1, 'source selection is a bottom sheet, not another content block');
       await page.screenshot({ path: join(args['--output'], `mobile-sources-${width}.png`) });
       const keys = await page.locator('.nm-panel [data-nova-src]').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-nova-src')));
       assert.deepEqual(keys, ['found', 'other']);
@@ -64,9 +79,9 @@ try {
       assert.equal(await page.locator('[data-nova-focus="appearance:details"]').getAttribute('aria-expanded'), 'false');
       await page.evaluate(() => novaFixture.refreshProgress(0, 96));
       assert.equal(await page.locator('[data-nova-focus="item:0"] .bwa-ep__mark').textContent(), '✓');
-      await page.evaluate(() => novaFixture.focus('item:9'));
-      const bottom = await page.locator('[data-nova-focus="item:9"]').boundingBox();
-      assert.ok(bottom.y >= 80 && bottom.y + bottom.height <= height + 2, 'native scroll reaches the last visible episode');
+      await page.evaluate(() => novaFixture.focus('item:23'));
+      const bottom = await page.locator('[data-nova-focus="item:23"]').boundingBox();
+      assert.ok(bottom.y < height - 20 && bottom.y + bottom.height > 80, 'native scroll reaches the last episode: ' + JSON.stringify({width,height,bottom}));
       assert.deepEqual(await page.evaluate(() => fixtureNetworkRequests), [], 'mobile never probes providers');
       assert.deepEqual(browserErrors.get(page), []);
       await page.evaluate(() => { novaFixture.focus('hero'); fixtureScroll.reset(); });
@@ -123,13 +138,53 @@ try {
     await keyboard.evaluate(() => novaFixture.key('back'));
     await keyboard.locator('[data-nova-focus="source"]').focus();
     await keyboard.keyboard.press('ArrowDown');
-    assert.equal(await keyboard.evaluate(() => novaFixture.currentFocus()), 'voice', 'Down reaches the next wrapped toolbar row');
+    assert.equal(await keyboard.evaluate(() => novaFixture.currentFocus()), 'season', 'Down reaches the matching season control below source');
     await keyboard.keyboard.press('ArrowDown');
-    assert.notEqual(await keyboard.evaluate(() => novaFixture.currentFocus()), 'voice', 'repeated arrows move beyond voice instead of restoring stale browser focus');
+    assert.match(await keyboard.evaluate(() => novaFixture.currentFocus()), /^item:/, 'repeated arrows reach episodes instead of restoring stale browser focus');
     await keyboard.keyboard.press('Enter');
     assert.equal(await keyboard.evaluate(() => novaFixture.state().open), '', 'Enter does not reopen the old browser-focused source');
     assert.deepEqual(browserErrors.get(keyboard), []);
     count++;
   } finally { await keyboard.close(); }
+  const detailed = await fixture('mobile', { mobileMetadata: true, logo: true, count: 24, nativeFilter: true, nativeScroll: true, touch: true, input: 'mouse' }, 390, 1038);
+  try {
+    await detailed.waitForFunction(() => document.querySelector('.nm-episode-description').textContent.length > 0);
+    assert.equal(await detailed.locator('.nm-rating--missing').count(), 0);
+    assert.equal(await detailed.locator('.nm-logo img').count(), 1, 'existing title-logo pipeline is used on the poster');
+    assert.match(await detailed.locator('.nm-episode-title').first().textContent(), /Справжня назва/);
+    assert.equal(await detailed.locator('.nm-episode-rating').first().textContent(), '7.9');
+    await detailed.evaluate(() => { window.hydratedEpisode = document.querySelector('.nm-episode'); novaFixture.focus('hero'); fixtureScroll.reset(); });
+    await detailed.screenshot({ path: join(args['--output'], 'mobile-reference-large.png'), fullPage: true });
+    await activate(detailed, '[data-nova-focus="mobile:view"]');
+    assert.equal(await detailed.locator('.nm-episode').first().evaluate(node => node === hydratedEpisode), true, 'view switch preserves hydrated cards');
+    await detailed.evaluate(() => { novaFixture.focus('hero'); fixtureScroll.reset(); });
+    await detailed.screenshot({ path: join(args['--output'], 'mobile-reference-compact.png'), fullPage: true });
+    assert.equal(await detailed.evaluate(() => fixtureActions.filter(action => action[0] === 'metadata').length), 1, 'one cached metadata request per season');
+    assert.deepEqual(await detailed.evaluate(() => fixtureNetworkRequests), [], 'episode metadata never probes balancers');
+    assert.deepEqual(browserErrors.get(detailed), []);
+    count++;
+  } finally { await detailed.close(); }
+  const sheet = await fixture('mobile', { count: 24, sources: 40, nativeFilter: true, nativeScroll: true, nativeKeypad: true, input: 'mouse_pc' }, 390, 844);
+  try {
+    await sheet.evaluate(() => { novaFixture.focus('source'); window.sheetBackground = document.querySelector('.scroll__body').style.transform; });
+    await sheet.keyboard.press('Enter');
+    await sheet.locator('.nm-panel').hover();
+    await sheet.mouse.wheel(0, 1800);
+    await sheet.waitForTimeout(80);
+    assert.ok(await sheet.locator('.nm-panel').evaluate(node => node.scrollTop > 0), 'wheel scrolls the source sheet');
+    assert.equal(await sheet.evaluate(() => document.querySelector('.scroll__body').style.transform), await sheet.evaluate(() => sheetBackground), 'sheet never scrolls the background');
+    await sheet.evaluate(() => novaFixture.focus('src:source0'));
+    await sheet.keyboard.press('ArrowUp');
+    await sheet.keyboard.press('ArrowUp');
+    assert.equal(await sheet.evaluate(() => {
+      const focus = document.querySelector('.nm-sheet .selector.focus');
+      return focus && focus.getAttribute('data-nova-focus') === novaFixture.currentFocus();
+    }), true, 'top-edge arrows keep modal and controller focus synchronized');
+    await sheet.keyboard.press('Escape');
+    assert.equal(await sheet.locator('.nm-sheet').count(), 0, 'Escape closes the sheet through Back');
+    assert.equal(await sheet.evaluate(() => novaFixture.state().open), '');
+    assert.deepEqual(browserErrors.get(sheet), []);
+    count++;
+  } finally { await sheet.close(); }
   console.log(`${count} mobile browser scenarios passed`);
 } finally { await browser.close(); }

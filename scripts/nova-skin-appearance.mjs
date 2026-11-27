@@ -16,7 +16,7 @@ export const appearanceFunctions = [
   'refreshCollection', 'inSkin', 'sourceTitle', 'shortQuality', 'isSeen',
   'play', 'longPress', 'keyIndex', 'preselectPage', 'probeStop', 'searchRecover',
   'forget', 'pendingLive', 'refreshMarks', 'tmdbId', 'tmdbKind', 'episodeRuntime',
-  'seasonNumber', 'heroArt', 'heroLogo', 'logoDraw', 'bindPlay', 'chooseOption', 'ownArt', 'toolbarFocused', 'paintThumb', 'watchThumb'
+  'seasonNumber', 'heroArt', 'heroLogo', 'logoDraw', 'bindPlay', 'chooseOption', 'ownArt', 'toolbarFocused', 'paintThumb', 'watchThumb', 'splitSourceName', 'seasonSeen', 'runtimeText', 'dropShow'
 ];
 
 export function patchAppearance(source) {

@@ -48,6 +48,19 @@ window.novaFixture = {
         setTimeout(function () { done(answer); }, 0);
       } } } };
     }
+    if (options.mobileMetadata) {
+      Lampa.Utils.secondsToTime = function (seconds) { return Math.floor(seconds / 3600).toString().padStart(2, '0') + ':' + Math.floor(seconds % 3600 / 60).toString().padStart(2, '0'); };
+      movie.imdb_rating = 8.9;
+      movie.rotten_tomatoes_rating = 96;
+      movie.kp_rating = 8.7;
+      Lampa.Api = { sources: { tmdb: { get: function (url, params, done) {
+        window.fixtureActions.push(['metadata', url]);
+        var result = { episodes: Array.from({length: options.count || 12}, function (_, index) {
+          return { episode_number: index + 1, name: 'Справжня назва серії ' + (index + 1), overview: 'Опис серії з метаданих. Перевірка компонування, довгих рядків і читабельності під зображенням.', vote_average: 7.9, air_date: '2025-01-09', runtime: 53 };
+        }) };
+        setTimeout(function () { done(result); }, options.metadataDelay || 50);
+      } } } };
+    }
     window.fixtureActivity = { component: 'lampac', movie: movie, activity: { render: function () { return activityRoot; } } };
     groups = {
       sort: [{ title: 'HDVB', source: 'hdvb', selected: true }, { title: 'Другий', source: 'second' }],

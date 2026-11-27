@@ -1,61 +1,92 @@
-/* Opt-in mobile appearance. No global Lampa or other-appearance selectors. */
-.nova-mobile-scope{background:#101113;color:#f5f5f7}
-.nova-mobile-scope .nova-layout--mobile{display:block!important;width:100%;max-width:920px;margin:0 auto;padding:0 16px 28px;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f5f5f7}
+/* Mobile composition follows the supplied poster / large-card / compact-list references. */
+.nova-mobile-scope{background:#100c08;color:#f7f6f3}
+.nova-mobile-scope .explorer__files-body .scroll__body{padding-left:0!important;padding-right:0!important}
+.nova-mobile-scope .nova-layout--mobile{position:relative;isolation:isolate;display:block!important;width:100%;max-width:760px;margin:0 auto;padding:14px 8px 100px!important;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f7f6f3}
 .nova-layout--mobile *{box-sizing:border-box}
-.nova-layout--mobile .nova__hero,.nova-layout--mobile .nova__rows,.nova-layout--mobile .nova__list{width:100%;max-width:100%;margin:0;padding:0}
-.nova-layout--mobile .nm-hero{display:block;margin:0;background:#101113;border:0;border-radius:0;overflow:hidden}
-.nova-layout--mobile .nm-art{position:relative;width:100%;aspect-ratio:16/9;background:#202126;overflow:hidden;border-radius:20px}
+.nova-layout--mobile>.nova__hero,.nova-layout--mobile>.nova__rows,.nova-layout--mobile>.nova__list{position:relative;z-index:1;width:100%;max-width:100%;margin:0;padding:0}
+.nova-layout--mobile .nm-backdrop{position:absolute;z-index:0;top:-140px;left:0;width:100%;height:900px;background-position:50% 0;background-size:auto 650px;background-repeat:no-repeat;filter:blur(30px) brightness(.5);opacity:.6;pointer-events:none;mask-image:linear-gradient(#000 0%,#0009 50%,transparent 100%);-webkit-mask-image:linear-gradient(#000 0%,#0009 50%,transparent 100%)}
+.nova-layout--mobile .nm-hero{display:block;margin:0;background:none;border:0;border-radius:0;overflow:visible}
+.nova-layout--mobile .nm-cover{position:relative;width:100%;padding-top:64%;border:1px solid #ffffff38;border-radius:16px;overflow:hidden;background:#292727}
+.nova-layout--mobile .nm-art,.nova-layout--mobile .nm-cover-shade{position:absolute;inset:0;width:100%;height:100%}
 .nova-layout--mobile .nm-art img{display:block;width:100%;height:100%;object-fit:cover}
-.nova-layout--mobile .nm-content{padding:20px 4px 0}
-.nova-layout--mobile .nm-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px;min-width:0}
-.nova-layout--mobile .nm-button,.nova-layout--mobile .nm-favorite{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:10px 16px;border:1px solid #46474f;border-radius:14px;background:#25262c;color:#f5f5f7;font:inherit;font-size:15px;font-weight:600;line-height:1.3;cursor:pointer;text-decoration:none;white-space:normal}
-.nova-layout--mobile .nm-play{flex:1 1 60%;background:#f5f5f7;color:#111216;border-color:transparent;font-weight:700;order:-1}
-.nova-layout--mobile .nm-title{margin:0 0 7px;font-size:29px;line-height:1.12;letter-spacing:-.025em;font-weight:750;overflow-wrap:anywhere}
-.nova-layout--mobile .nm-meta{color:#bfc1cb;font-size:14px;line-height:1.5}
-.nova-layout--mobile .nm-ratings{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0;font-size:13px;color:#bfc1cb}
-.nova-layout--mobile .nm-rating b{color:#f5f5f7;font-size:15px;margin-right:3px}
-.nova-layout--mobile .nm-summary{margin:16px 0 6px;color:#d6d7de;line-height:1.55;font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nova-layout--mobile .nm-cover-shade{background:linear-gradient(transparent 50%,#0007)}
+.nova-layout--mobile .nm-tags{position:absolute;top:15px;left:16px;right:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.nova-layout--mobile .nm-tags>span{padding:3px 7px;border-radius:3px;background:#333b3c99;color:#fff;font-size:11px;font-weight:600;line-height:1.3;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nova-layout--mobile .nm-logo{position:absolute;top:28%;left:10%;width:80%;height:43%;display:flex!important;align-items:center;justify-content:center;min-height:0!important;padding:0!important;margin:0!important;font-size:32px;font-weight:700;text-align:center;line-height:1.1;text-shadow:0 2px 12px #0008}
+.nova-layout--mobile .nm-logo>img,.nova-layout--mobile .nm-logo.nova-hero__title--logo>img{display:block;max-width:100%!important;max-height:100%!important;width:auto;height:auto;object-fit:contain}
+.nova-layout--mobile .nova-hero__actions.nm-actions{position:absolute;bottom:14px;left:15px;right:15px;display:flex;flex-direction:row;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;gap:10px;width:auto!important;margin:0;z-index:2}
+.nova-layout--mobile .nm-button{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;padding:6px 16px;border:1px solid #ffffff40;border-radius:18px;background:#ffffff12;color:#fff;font:inherit;font-size:13px;font-weight:500;line-height:1.3;cursor:pointer;text-decoration:none;white-space:normal}
+.nova-layout--mobile .nm-play{flex:0 1 auto;min-height:34px;padding:6px 13px;border:2px solid #fff;border-radius:20px;background:#ffffff12;font-size:13px;white-space:nowrap}
+.nova-layout--mobile .nm-watch-count{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:1.35;color:#fff;text-align:right;text-shadow:0 1px 4px #0008}
+.nova-layout--mobile .nm-progress{position:absolute;bottom:0;left:0;right:0;height:2px;background:#ffffff30;overflow:hidden}
+.nova-layout--mobile .nm-progress>div{height:100%;background:#fff}
+.nova-layout--mobile .nm-content{padding:19px 8px 0}
+.nova-layout--mobile .nm-title{margin:0 0 6px;font-size:30px;line-height:1.15;letter-spacing:-.02em;font-weight:600;overflow-wrap:anywhere}
+.nova-layout--mobile .nm-meta{color:#aaa5a2;font-size:13px;line-height:1.5}
+.nova-layout--mobile .nm-ratings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0}
+.nova-layout--mobile .nm-rating{display:flex;flex-direction:column;align-items:center;justify-content:center;height:54px;border:1px solid #ffffff30;border-radius:7px;background:#ffffff12;line-height:1.3;text-align:center}
+.nova-layout--mobile .nm-rating b{font-size:17px;font-weight:600;letter-spacing:.04em}
+.nova-layout--mobile .nm-rating small{font:10px/1.3 monospace;color:#aaa5a2;margin-top:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nova-layout--mobile .nm-rating--missing b{color:#aaa5a2}
+.nova-layout--mobile .nm-summary{margin:18px 0 13px;font-size:15px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .nova-layout--mobile .nm-summary--expanded{display:block;-webkit-line-clamp:unset}
-.nova-layout--mobile .nm-summary-actions .nm-button{padding-left:0;background:none;border-color:transparent;color:#b6c9ff}
-.nova-layout--mobile .nm-progress{height:3px;margin:14px 0 0;border-radius:3px;background:#42434b;overflow:hidden}
-.nova-layout--mobile .nm-progress>div{height:100%;background:#b6c9ff}
-.nova-mobile-scope .nova-layout--mobile .nova-toolbar{display:flex!important;flex-wrap:wrap;gap:8px;width:100%;padding:0;margin:20px 0 0;overflow:visible!important;height:auto!important}
-.nova-mobile-scope .nova-layout--mobile .nova-toolbar>.nova-chip{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;flex:1 1 calc(50% - 8px);max-width:100%;min-width:0;min-height:58px;margin:0!important;padding:9px 13px!important;border:1px solid #41434c!important;border-radius:14px;background:#25262c;color:#f5f5f7;font:inherit;cursor:pointer;white-space:normal}
-.nova-layout--mobile .nm-control-label{display:block;font-size:12px;color:#bfc1cb;margin-bottom:2px}
-.nova-layout--mobile .nova-chip__label{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:15px;line-height:1.3}
-.nova-layout--mobile .nova-chip__badge{font-size:11px;margin:2px 0 0}
-.nova-mobile-scope .nova-layout--mobile .nova-toolbar>.nm-control-secondary{flex:0 1 auto;min-height:44px;background:#191a1f;padding:7px 11px!important}
-.nova-layout--mobile .nm-section{margin:24px 4px 10px;font-size:21px;line-height:1.2;font-weight:700}
-.nova-mobile-scope .nova-layout--mobile .nova__list{display:block!important;margin:0;padding:0}
-.nova-mobile-scope .nova-layout--mobile .nm-episode{display:flex!important;align-items:center;gap:14px;width:100%!important;max-width:100%;min-height:100px;margin:0 0 8px;padding:10px!important;border:1px solid transparent;background:#1b1c21;color:#f5f5f7;border-radius:16px;text-align:left;font:inherit;white-space:normal;cursor:pointer}
-.nova-layout--mobile .nm-thumb{position:relative;display:block;width:116px;height:76px;flex:0 0 116px;background:#30323b;overflow:hidden;border-radius:10px}
-.nova-layout--mobile .nm-thumb img{display:block;width:100%;height:100%;object-fit:cover}
-.nova-layout--mobile .nm-number{position:absolute;top:5px;left:5px;max-width:calc(100% - 10px);padding:3px 5px;border-radius:5px;background:#15161adb;color:white;font-size:11px;line-height:1.2}
-.nova-layout--mobile .nm-seen{position:absolute;bottom:4px;right:5px;color:white;text-shadow:0 1px 4px #000}
-.nova-layout--mobile .nm-episode-body{display:block;flex:1;min-width:0}
-.nova-layout--mobile .nm-episode-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
-.nova-layout--mobile .nm-episode-meta{display:block;font-size:13px;color:#bfc1cb;margin:5px 0 0}
-.nova-layout--mobile .bwa-ep__prog{display:block;position:static;height:3px;margin-top:10px;background:#3b3c46;border-radius:3px;overflow:hidden}
-.nova-layout--mobile .bwa-ep__prog>i{display:block;height:100%;background:#b6c9ff}
+.nova-layout--mobile .nm-summary-actions .nm-button{min-width:88px;min-height:31px;padding:5px 14px;border-radius:18px;background:#ffffff12;color:#fff}
+.nova-mobile-scope .nova-layout--mobile .nova-toolbar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:24px 16px;width:100%;padding:0 8px;margin:24px 0 23px;overflow:visible!important;height:auto!important}
+.nova-layout--mobile .nm-primary-controls{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.7fr);gap:8px;min-width:0}
+.nova-mobile-scope .nova-layout--mobile .nm-primary-controls>.nova-chip,.nova-mobile-scope .nova-layout--mobile .nm-primary-controls>.nm-button{display:flex!important;align-items:center;justify-content:center;min-width:0;max-width:100%;height:36px;padding:6px 8px!important;margin:0!important;border:1px solid #ffffff35!important;border-radius:7px;background:#ffffff12;color:#fff;font:13px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:nowrap;cursor:pointer}
+.nova-mobile-scope .nova-layout--mobile .nova-toolbar>.nova-chip,.nova-layout--mobile .nova-toolbar>.nm-button{position:relative;display:flex!important;align-items:center;justify-content:flex-start;flex:1 1 0;min-width:0;max-width:100%;min-height:36px;padding:6px 8px!important;margin:0!important;border:1px solid #ffffff35!important;border-radius:7px;background:#ffffff12;color:#fff;font:13px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:nowrap;cursor:pointer}
+.nova-layout--mobile .nova-toolbar>.nm-control-source{flex:1.35 1 0!important}
+.nova-layout--mobile .nova-toolbar>.nm-control-view{flex:.7 1 0!important;justify-content:center}
+.nova-layout--mobile .nova-toolbar>.nm-control-extra{justify-content:center}
+.nova-layout--mobile .nova-toolbar>.nm-control-season,.nova-layout--mobile .nova-toolbar>.nm-control-voice{flex:1 1 calc(50% - 8px)!important;flex-direction:column;align-items:flex-start!important;justify-content:center;min-height:52px!important;padding:7px 14px!important;border-radius:11px}
+.nova-layout--mobile .nm-control-label{display:block;font-size:11px;color:#aaa5a2;margin:0 0 2px}
+.nova-layout--mobile .nova-chip__label{display:block;min-width:0;max-width:100%;font-size:13px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nova-layout--mobile .nova-chip__badge{flex-shrink:0;font-size:10px;padding:2px 4px;margin:0 6px 0 0;border-radius:3px;background:#ffffff25}
+.nova-layout--mobile .nova-chip>svg{margin-left:auto;max-width:12px!important;max-height:12px!important}
+.nova-layout--mobile .nm-control-season>svg,.nova-layout--mobile .nm-control-voice>svg{position:absolute;right:14px;top:20px}
+.nova-layout--mobile .nova-toolbar__label{display:none!important}
+.nova-mobile-scope .nova-layout--mobile .nova__list{display:block!important;margin:0;padding:0 8px}
+.nova-mobile-scope .nova-layout--mobile .nm-episode{display:block!important;width:100%!important;max-width:100%;margin:0 0 22px;padding:0!important;border:0;background:none;color:#fff;text-align:left;font:inherit;white-space:normal;cursor:pointer;border-radius:12px}
+.nova-layout--mobile .nm-thumb{position:relative;display:block;width:100%;padding-top:56.25%;background:#30302e;overflow:hidden;border-radius:14px}
+.nova-layout--mobile .nm-thumb img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.nova-layout--mobile .nm-number,.nova-layout--mobile .nm-runtime{position:absolute;left:12px;max-width:calc(100% - 24px);padding:3px 6px;border-radius:3px;background:#24292977;color:#fff;font-size:11px;line-height:1.2}
+.nova-layout--mobile .nm-number{top:12px}.nova-layout--mobile .nm-runtime{bottom:12px}
+.nova-layout--mobile .nm-seen{position:absolute;bottom:10px;right:12px;color:white;text-shadow:0 1px 4px #000}
+.nova-layout--mobile .nm-episode-body{display:block;min-width:0;padding:11px 0 0}
+.nova-layout--mobile .nm-episode-meta{display:flex;align-items:center;gap:7px;font-size:10px;color:#a9a39d;min-width:0;margin:0 0 12px}
+.nova-layout--mobile .nm-quality,.nova-layout--mobile .nm-episode-rating{display:inline-block;padding:2px 5px;border-radius:2px;background:#ffffff25;color:#eee;font-size:10px;line-height:1.2}
+.nova-layout--mobile .nm-episode-date{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.nova-layout--mobile .nm-episode-title{display:block;overflow:hidden;font-size:16px;font-weight:500;line-height:1.3;overflow-wrap:anywhere;margin-bottom:6px}
+.nova-layout--mobile .nm-episode-description{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.35;color:#b0aaa5}
+.nova-layout--mobile .bwa-ep__prog{position:absolute;bottom:0;left:0;right:0;display:block;height:2px;background:#ffffff20;overflow:hidden}
+.nova-layout--mobile .bwa-ep__prog>i{display:block;height:100%;background:#fff}
+.nova-layout--mobile.nm-compact .nm-episode{display:flex!important;align-items:stretch;gap:14px;margin-bottom:14px;border-radius:6px}
+.nova-layout--mobile.nm-compact .nm-thumb{width:96px;min-height:96px;padding:0;flex:0 0 96px;border-radius:5px}
+.nova-layout--mobile.nm-compact .nm-episode-body{flex:1;padding:5px 0 0;min-width:0}
+.nova-layout--mobile.nm-compact .nm-episode-meta{gap:5px;margin-bottom:9px}
+.nova-layout--mobile.nm-compact .nm-episode-title{font-size:14px;margin-bottom:6px}
+.nova-layout--mobile.nm-compact .nm-episode-description{-webkit-line-clamp:2;font-size:12px;line-height:1.35}
+.nova-layout--mobile.nm-compact .nm-number,.nova-layout--mobile.nm-compact .nm-runtime{left:4px;font-size:10px;padding:2px 3px}.nova-layout--mobile.nm-compact .nm-number{top:4px}.nova-layout--mobile.nm-compact .nm-runtime{bottom:4px}
+.nova-layout--mobile.nm-compact .nm-episode:hover,.nova-layout--mobile.nm-compact .nm-episode.focus{background:#ffffff1a}
 .nova-layout--mobile .nm-soon{opacity:.55;cursor:default}
-.nova-mobile-scope .nova-layout--mobile .nm-panel{display:flex!important;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:14px;background:#24252c;border:1px solid #494b55;border-radius:20px;box-shadow:0 10px 24px #0003}
-.nova-layout--mobile .nm-panel>.nova-chip{display:flex;align-items:center;flex:1 1 calc(50% - 8px);min-width:0;max-width:100%;min-height:44px;padding:10px;margin:0;border-radius:11px;background:#34353e;color:#f5f5f7;white-space:normal;cursor:pointer}
-.nova-layout--mobile .nm-panel .nm-panel-close{flex:0 0 100%;justify-content:flex-end;border:0;background:none;padding:0 2px 8px;color:#b6c9ff}
-.nova-layout--mobile .nm-panel .nova-chip--active{box-shadow:inset 0 0 0 2px #b6c9ff}
+.nova-layout--mobile .nm-sheet{position:fixed;inset:auto 0 0;width:100%;max-width:520px;max-height:70vh;margin:0 auto;padding:16px 15px 20px;border:0;border-radius:28px 28px 0 0;background:#080808ed;color:#f7f6f3;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 -4px 30px #0003}
+.nova-layout--mobile .nm-sheet::backdrop{background:transparent}
+.nova-layout--mobile .nm-sheet-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 9px 15px;font-size:20px}
+.nova-layout--mobile .nm-panel-close{flex:0 0 40px;min-height:40px;min-width:40px;padding:0;border:0;border-radius:50%;background:#ffffff19;font-size:27px}
+.nova-mobile-scope .nova-layout--mobile .nm-panel{display:flex!important;flex-wrap:wrap;align-content:flex-start;gap:8px;max-height:calc(70vh - 100px);overflow:auto;padding:0;margin:0;background:none;border:0;overscroll-behavior:contain;scrollbar-width:thin}
+.nova-layout--mobile .nm-panel>.nova-chip{display:flex;align-items:center;flex:1 1 calc(50% - 8px);min-width:0;max-width:100%;min-height:40px;padding:8px;margin:0;border:1px solid #ffffff30;border-radius:6px;background:#ffffff10;color:#fff;white-space:nowrap;font-size:13px;cursor:pointer}
+.nova-layout--mobile .nm-panel .nova-chip--active{box-shadow:inset 0 0 0 1px #fff;border-color:#fff}
 .nova-layout--mobile .nm-panel .nova-chip--empty{opacity:.48}
+.nova-layout--mobile .nm-panel .nova-chip--more{flex-basis:100%;justify-content:center;min-height:38px;text-align:center}
 .nova-layout--mobile .nova-chip__dot{margin-left:auto;flex-shrink:0}
-.nova-mobile-scope .nova-layout--mobile .selector.focus,.nova-mobile-scope .nova-layout--mobile .selector:focus-visible{outline:2px solid #b6c9ff!important;outline-offset:2px;box-shadow:none;color:inherit}
-.nova-mobile-scope .nova-layout--mobile .nm-play.focus{color:#111216}
+.nova-mobile-scope .nova-layout--mobile .selector.focus,.nova-mobile-scope .nova-layout--mobile .selector:focus-visible{outline:1px solid #fff!important;outline-offset:1px;box-shadow:none;color:inherit}
 .nova-layout--mobile .selector:active{filter:brightness(.85)}
-.nova-layout--mobile .nova-loading{margin:0;padding:14px 0;font-size:14px;color:#e3e4eb;background:none}
-.nova-layout--mobile .nova-loading__title{font-size:16px}
-.nova-layout--mobile .nova-loading__text{color:#bfc1cb;opacity:1}
-.nova-layout--mobile .nova-hero--loading .nm-favorite{display:none}
-.nova-layout--mobile .nm-actions>.nova-loading{flex:1 1 100%}
-.nova-layout--mobile .nova-note{display:block;padding:16px;background:#25262c;border-radius:16px}
-.nova-layout--mobile .nova-note__actions .nova-btn{display:inline-flex;min-height:44px;align-items:center;padding:10px;margin:8px 8px 0 0;background:#34353e;border-radius:12px}
-@supports ((backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px))){.nova-layout--mobile .nm-panel{background:rgba(36,37,44,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}}
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.nova-layout--mobile .nm-panel{background:#24252c!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+.nova-layout--mobile .nova-loading{flex:1 1 100%;margin:0;padding:0;font-size:12px;color:white;background:none}
+.nova-layout--mobile .nova-hero--loading .nm-watch-count{display:none}
+.nova-layout--mobile .nova-note{display:block;padding:16px;background:#ffffff12;border-radius:12px}
+.nova-layout--mobile .nova-note__actions .nova-btn{display:inline-flex;min-height:40px;align-items:center;padding:8px;margin:8px 8px 0 0;background:#ffffff20;border-radius:12px}
+.nova-layout--mobile .nm-no-art .nm-cover{padding-top:180px}
+@supports ((backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px))){.nova-layout--mobile .nm-sheet{background:#080808de;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.nova-layout--mobile .nm-sheet{background:#080808!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.nova-layout--mobile .nm-backdrop{display:none}}
 @media(prefers-reduced-motion:reduce){.nova-layout--mobile *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-@media(max-width:360px){.nova-layout--mobile .nm-thumb{width:96px;flex-basis:96px;height:70px}.nova-layout--mobile .nm-episode{gap:10px}.nova-layout--mobile .nm-title{font-size:26px}}
-@media(min-width:700px){.nova-layout--mobile .nm-art{max-height:440px}.nova-layout--mobile .nm-content{padding:24px 8px 0}.nova-layout--mobile .nm-title{font-size:36px}.nova-layout--mobile .nova-toolbar>.nova-chip{flex-basis:calc(33% - 8px)}.nova-layout--mobile .nm-thumb{width:160px;flex-basis:160px;height:92px}}
+@media(max-width:360px){.nova-layout--mobile .nm-title{font-size:27px}.nova-layout--mobile .nm-watch-count{font-size:10px}.nova-layout--mobile .nm-play{font-size:11px;padding:6px 10px}.nova-layout--mobile .nm-actions{gap:8px;left:12px;right:12px}.nova-layout--mobile .nova-toolbar>.nm-button{font-size:12px}}

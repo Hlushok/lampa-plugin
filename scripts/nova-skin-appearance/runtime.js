@@ -115,6 +115,9 @@ function installNovaAppearance(css) {
   var noGap = null;
   var originalCollection = refreshCollection;
   refreshCollection = function () {
+    if (current() === 'mobile' && ui.mobileDialog && ui.mobileDialog[0].open) {
+      try { return Lampa.Controller.collectionSet(ui.mobileDialog, false, true); } catch (ignore) {}
+    }
     var panel = state.details ? ui.appearanceDetails : state.drawer ? ui.appearanceDrawer : null;
     if (custom() && panel && panel.length) {
       try { return Lampa.Controller.collectionSet(panel, false, true); } catch (ignore) {}
@@ -605,6 +608,15 @@ function installNovaAppearance(css) {
   }
 
   function scroll(element) {
+    if (current() === 'mobile' && ui.mobileDialog && ui.mobileDialog[0].open) {
+      var mobileNode = $(element)[0], mobilePanel = ui.mobileDialog.find('.nm-panel')[0];
+      if (mobileNode && mobilePanel && $.contains(mobilePanel, mobileNode)) {
+        var mobileRect = mobileNode.getBoundingClientRect(), panelRect = mobilePanel.getBoundingClientRect();
+        if (mobileRect.top < panelRect.top) mobilePanel.scrollTop -= panelRect.top - mobileRect.top;
+        if (mobileRect.bottom > panelRect.bottom) mobilePanel.scrollTop += mobileRect.bottom - panelRect.bottom;
+      }
+      return true;
+    }
     if (!fixed() || !ui.root) return false;
     var narrow = ui.root.hasClass('nova-layout--narrow');
     var node = element instanceof jQuery ? element[0] : element;
@@ -662,7 +674,7 @@ function installNovaAppearance(css) {
   scrollTo = function (element) { if (!scroll(element)) return originalScroll.apply(this, arguments); };
   var originalFocus = focusNode;
   focusNode = function (target) {
-    var panel = state.details ? ui.appearanceDetails : state.drawer ? ui.appearanceDrawer : null;
+    var panel = current() === 'mobile' && ui.mobileDialog && ui.mobileDialog[0].open ? ui.mobileDialog : state.details ? ui.appearanceDetails : state.drawer ? ui.appearanceDrawer : null;
     if (custom() && panel && panel.length && target && !$.contains(panel[0], $(target)[0])) return false;
     var result = originalFocus.apply(this, arguments);
     if (custom() && target && result) {
@@ -735,6 +747,16 @@ function installNovaAppearance(css) {
     api.nova_appearance_back = true;
     var add = api.add;
     api.add = function (name, object) {
+      if (name === 'content' && object && !object.nova_mobile_sheet) {
+        object.nova_mobile_sheet = true;
+        ['up', 'down', 'left', 'right'].forEach(function (direction) {
+          var originalMove = object[direction];
+          if (typeof originalMove === 'function') object[direction] = function () {
+            if (current() === 'mobile' && mobileSheetMove(direction)) return;
+            return originalMove.apply(this, arguments);
+          };
+        });
+      }
       if (name === 'content' && object && typeof object.back === 'function' && !object.nova_appearance_back) {
         object.nova_appearance_back = true;
         var originalBack = object.back;
