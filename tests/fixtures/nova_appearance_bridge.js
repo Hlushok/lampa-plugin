@@ -23,7 +23,7 @@ window.novaFixture = {
     movie = {
       id: 39351, name: options.film ? undefined : 'Грімм', title: options.film ? 'Тестовий фільм' : undefined,
       number_of_seasons: options.film ? 0 : 6, vote_average: 8.3,
-      first_air_date: '2011-10-28', release_date: '2011-10-28', runtime: 98,
+      first_air_date: options.film ? undefined : '2011-10-28', release_date: '2011-10-28', runtime: 98,
       episode_run_time: [41], backdrop_path: '/fixture-backdrop.jpg',
       overview: 'Детектив розслідує незвичайні події та відкриває таємниці міста. Опис допомагає перевірити пропорції та читабельність оформлення.',
       genres: [{ name: 'Драма' }, { name: 'Детектив' }],

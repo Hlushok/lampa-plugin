@@ -24,8 +24,12 @@ try {
       assert.ok(await page.locator('.nm-title').textContent());
       assert.equal(await page.locator('.nm-play:visible').count(), 1);
       assert.equal(await page.locator('.nm-hero .selector[data-nova-focus="hero"]').count(), 1);
-      assert.equal(await page.locator('.nm-rating').count(), 3, 'reference rating row keeps three equal cells');
-      assert.equal(await page.locator('.nm-rating--missing').count(), 2, 'missing scores are explicit dashes, never fabricated');
+      assert.equal(await page.locator('.nm-rating--score').count(), 2, 'both rating slots remain present while metadata loads');
+      assert.deepEqual(await page.locator('.nm-rating--score small').allTextContents(), ['TMDB', 'IMDb']);
+      assert.equal(await page.locator('.nm-rating--score b').first().textContent(), '8.3');
+      assert.equal(await page.locator('[data-mobile-rating="imdb"] b').textContent(), '—', 'no numeric score is invented when the source is unavailable');
+      assert.equal(await page.locator('.nm-rating--quality small').textContent(), 'Якість');
+      assert.equal(await page.locator('.nm-rating--quality b').textContent(), 'FHD', 'quality comes from the native Online result');
       assert.equal(await page.locator('.nm-cover .nm-play').count(), 1, 'playback stays over the poster as in the reference');
       assert.equal(await page.locator('.nm-favorite,.nm-section').count(), 0, 'no invented favorite block or episode heading');
       assert.equal(await page.locator('.nm-episode').count(), 24, 'all collected episodes remain accessible without a hidden page selector');
@@ -149,7 +153,9 @@ try {
   const detailed = await fixture('mobile', { mobileMetadata: true, logo: true, count: 24, nativeFilter: true, nativeScroll: true, touch: true, input: 'mouse' }, 390, 1038);
   try {
     await detailed.waitForFunction(() => document.querySelector('.nm-episode-description').textContent.length > 0);
-    assert.equal(await detailed.locator('.nm-rating--missing').count(), 0);
+    assert.deepEqual(await detailed.locator('.nm-rating small').allTextContents(), ['TMDB', 'IMDb', 'Якість'], 'LampaUA ratings plus actual quality, even when legacy KP/RT data is present');
+    assert.deepEqual(await detailed.locator('.nm-rating--score b').allTextContents(), ['8.3', '8.9'], 'TMDB and IMDb remain separate ratings');
+    assert.equal(await detailed.locator('.nm-rating--quality b').textContent(), 'FHD');
     assert.equal(await detailed.locator('.nm-logo img').count(), 1, 'existing title-logo pipeline is used on the poster');
     assert.match(await detailed.locator('.nm-episode-title').first().textContent(), /Справжня назва/);
     assert.equal(await detailed.locator('.nm-episode-rating').first().textContent(), '7.9');

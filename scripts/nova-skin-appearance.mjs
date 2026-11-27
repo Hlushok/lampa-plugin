@@ -16,7 +16,7 @@ export const appearanceFunctions = [
   'refreshCollection', 'inSkin', 'sourceTitle', 'shortQuality', 'isSeen',
   'play', 'longPress', 'keyIndex', 'preselectPage', 'probeStop', 'searchRecover',
   'forget', 'pendingLive', 'refreshMarks', 'tmdbId', 'tmdbKind', 'episodeRuntime',
-  'seasonNumber', 'heroArt', 'heroLogo', 'logoDraw', 'bindPlay', 'chooseOption', 'ownArt', 'toolbarFocused', 'paintThumb', 'watchThumb', 'splitSourceName', 'seasonSeen', 'runtimeText', 'dropShow'
+  'seasonNumber', 'heroArt', 'heroLogo', 'logoDraw', 'bindPlay', 'chooseOption', 'ownArt', 'toolbarFocused', 'paintThumb', 'watchThumb', 'splitSourceName', 'seasonSeen', 'runtimeText', 'dropShow', 'knownQuality', 'currentSourceKey'
 ];
 
 export function patchAppearance(source) {
@@ -32,10 +32,11 @@ export function patchAppearance(source) {
     if (count !== 1) throw new Error(`Appearance function must occur exactly once; found ${count}: ${name}`);
   }
   let runtime = readFileSync(new URL('./nova-skin-appearance/runtime.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n').trimEnd();
-  const mobile = readFileSync(new URL('./nova-skin-appearance/mobile.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n').trimEnd();
+  const ratings = readFileSync(new URL('./nova-skin-appearance/ratings.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n').trimEnd();
+  const mobile = ratings + '\n\n' + readFileSync(new URL('./nova-skin-appearance/mobile.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n').trimEnd();
   const mobileAnchor = '  function custom() {';
   if (runtime.split(mobileAnchor).length !== 2) throw new Error('Mobile runtime anchor must occur exactly once');
-  runtime = runtime.replace(mobileAnchor, mobile.split('\n').map(line => '  ' + line).join('\n') + '\n\n' + mobileAnchor);
+  runtime = runtime.replace(mobileAnchor, mobile.split('\n').map(line => line ? '  ' + line : '').join('\n') + '\n\n' + mobileAnchor);
   const css = buildAppearanceCss();
   // Back activates Online immediately, then destroys the actor 200 ms later.
   // That delayed event must never detach the newly active Online layout.

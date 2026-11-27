@@ -76,12 +76,16 @@ function mobileHero() {
   if (duration) meta.push(duration);
   ui.hero.find('.nm-meta').text(meta.join(' · '));
   var ratings = ui.hero.find('.nm-ratings').empty();
-  var imdb = Number(info.imdb_rating);
-  [[imdb > 0 ? 'IMDb' : 'TMDB', imdb > 0 ? imdb : info.vote_average], ['Rotten Tomatoes', info.rotten_tomatoes_rating, true], ['Кінопошук', info.kp_rating]].forEach(function (entry) {
-    var value = Number(entry[1]);
-    var available = isFinite(value) && value > 0 && value <= (entry[2] ? 100 : 10);
-    $('<span class="nm-rating"></span>').toggleClass('nm-rating--missing', !available).append($('<b></b>').text(available ? (entry[2] ? Math.round(value) + '%' : value.toFixed(1)) : '—'), $('<small></small>').text(entry[0])).appendTo(ratings);
+  [['TMDB', 'tmdb'], ['IMDb', 'imdb']].forEach(function (entry) {
+    $('<span class="nm-rating nm-rating--score"></span>').attr('data-mobile-rating', entry[1]).append($('<b></b>').text('…'), $('<small></small>').text(entry[0])).appendTo(ratings);
   });
+  var selectedQuality = shortQuality(target && target.quality || '') || knownQuality(currentSourceKey()) || shortQuality(info.release_quality || info.quality || '');
+  if (selectedQuality) {
+    var qualityLabel = get('language', 'uk') === 'en' ? 'Quality' : get('language', 'uk') === 'ru' ? 'Качество' : 'Якість';
+    $('<span class="nm-rating nm-rating--quality"></span>').append($('<b></b>').text(selectedQuality), $('<small></small>').text(qualityLabel)).appendTo(ratings);
+  }
+  ratings.toggle(ratings.children().length > 0);
+  mobileRatingsStart();
   ui.hero.find('.nm-summary').text(info.overview || '').toggleClass('nm-summary--expanded', !!ui.mobileMore);
   ui.mobileDetails.toggle(!!info.overview).text(ui.mobileMore ? mobileWords().less : mobileWords().more).attr('aria-expanded', String(!!ui.mobileMore));
   if (!ui.mobilePlay) {
@@ -96,7 +100,7 @@ function mobileHero() {
   ui.next = null;
   ui.hero_kind = target ? 'full' : 'static';
   var tags = ui.hero.find('.nm-tags').empty();
-  [shortQuality(target && target.quality || ''), splitSourceName(sourceTitle()).name, groups.voice && groups.voice.subtitle || ''].forEach(function (value) {
+  [selectedQuality, splitSourceName(sourceTitle()).name, groups.voice && groups.voice.subtitle || ''].forEach(function (value) {
     if (value) $('<span></span>').text(value).appendTo(tags);
   });
   var watched = seasonSeen(items);
