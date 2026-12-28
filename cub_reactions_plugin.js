@@ -52,10 +52,14 @@
         var loaded = false;
         // Vision owns add-on placement; do not add extra content below its hero.
         var hero = (buttons.length ? buttons : details).closest('.full-start-new, .full-start, .full-descr');
-        if (buttons.length && (document.body.classList.contains('khv-apple-movie') || root.find('[data-khv-movie]').length)) buttons.before(row);
-        else if (hero.length) hero.after(row);
-        else if (buttons.length) buttons.after(row);
+        if (buttons.length) buttons.before(row);
         else details.after(row);
+        // Skin listeners may run after this listener. Give Vision its own add-on
+        // discovery point first; use the external row only on non-Vision cards.
+        window.requestAnimationFrame(function () {
+            if (!alive() || row.closest('.khv-movie__addon-content').length) return;
+            if (hero.length && !hero.hasClass('khv-title-scene')) hero.after(row);
+        });
 
         function alive() { return document.documentElement.contains(row[0]); }
         row.attr('data-cub-card', key);
