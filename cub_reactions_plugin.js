@@ -1,370 +1,145 @@
 (function () {
     'use strict';
-
     if (window.cub_reactions_plugin) return;
     window.cub_reactions_plugin = true;
 
-    var VERSION = '1.0.0';
+    var HOSTS = ['https://cub.best', 'https://kurwa-bober.ninja', 'https://nackhui.com', 'https://cub.watch'];
+    var TYPES = ['fire', 'nice', 'think', 'shit', 'bore'];
+    var LABELS = {fire: 'Супер', nice: 'Непогано', think: 'Цікаво', shit: 'Погано', bore: 'Нудно'};
+    // Bundled CUB artwork: rendering does not depend on mirror certificates or image requests.
+    var ICONS = {"think":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzc2IiBoZWlnaHQ9IjM3NiIgdmlld0JveD0iMCAwIDM3NiAzNzYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik0xODggMzc1LjVDMjkxLjU1MyAzNzUuNSAzNzUuNSAyOTEuNTUzIDM3NS41IDE4OEMzNzUuNSA4NC40NDY2IDI5MS41NTMgMC41IDE4OCAwLjVDODQuNDQ2NiAwLjUgMC41IDg0LjQ0NjYgMC41IDE4OEMwLjUgMjkxLjU1MyA4NC40NDY2IDM3NS41IDE4OCAzNzUuNVoiIGZpbGw9IiNGRkQ5M0IiLz4KPHBhdGggZD0iTTI5My45MiAzMy4yN0MzMjYuMjEgNjYuOTUgMzQ2LjA1IDExMi42NiAzNDYuMDUgMTYzQzM0Ni4wNSAyNjYuNTUgMjYyLjEgMzUwLjUgMTU4LjU1IDM1MC41QzExOS4yNCAzNTAuNSA4Mi43NyAzMzguNCA1Mi42MyAzMTcuNzNDODYuNzYgMzUzLjMzIDEzNC43OSAzNzUuNSAxODggMzc1LjVDMjkxLjU1IDM3NS41IDM3NS41IDI5MS41NSAzNzUuNSAxODhDMzc1LjUgMTIzLjc1IDM0My4xOCA2Ny4wNiAyOTMuOTIgMzMuMjdaIiBmaWxsPSIjRjRDNTM0Ii8+CjxwYXRoIGQ9Ik03Ni42NiA2Mi43OTk5Qzg3LjIxMzcgNTYuNjY3NiA5OC45ODk5IDUyLjkzOCAxMTEuMTUgNTEuODc2N0MxMjMuMzA5IDUwLjgxNTQgMTM1LjU1NCA1Mi40NDg2IDE0Ny4wMSA1Ni42NTk5QzE1MC4yMSA1Ny44OTk5IDE1NS4zMSA0Ni4xMzk5IDE1MS40IDQ0LjY1OTlDMTM4LjE4MSAzOS44MDAzIDEyNC4wNTQgMzcuOTE2MSAxMTAuMDIzIDM5LjE0MTZDOTUuOTkzMiA0MC4zNjcxIDgyLjQwNiA0NC42NzIxIDcwLjIzIDUxLjc0OTlDNjYuNjUgNTMuODk5OSA3My43MyA2NC41Nzk5IDc2LjY2IDYyLjc5OTlaTTIyNi42NyA4MS41NDk5QzI0OC4wMiA2OS4xMjk5IDI3My44MSA2Ni44Nzk5IDI5Ny4wMiA3NS4zODk5QzMwMC4yMiA3Ni42Mjk5IDMwNS4zMiA2NC44Nzk5IDMwMS40MSA2My4zODk5QzI3NC42NyA1My41Njk5IDI0NC44OSA1Ni4xNjk5IDIyMC4yMyA3MC40OTk5QzIxNi42NiA3Mi42Mzk5IDIyMy43MiA4My4zMDk5IDIyNi42NyA4MS41NDk5WiIgZmlsbD0iIzkwNzYyRCIvPgo8cGF0aCBkPSJNMTM4LjkxIDIwNS4wNEMxNzAuOTQgMTk2Ljc1IDIwNS44NSAyMDIuNzYgMjMyLjk3IDIyMS4xOUMyMzkuNjYgMjI1Ljg1IDIyNy4xMSAyNDIuNzYgMjIwLjQ2IDIzOC4wN0MyMDIuNTUgMjI1LjkzIDE3NC4wNiAyMTcuNTQgMTQ0LjU3IDIyNS4wNEMxMzYuNjcgMjI3LjA2IDEzMC40OCAyMDcuMzMgMTM4LjkxIDIwNS4wNFoiIGZpbGw9IiM2NzRGMjciLz4KPHBhdGggZD0iTTI1NS41NCAxNzAuMTZDMjI5LjYxIDE3MC4xNiAyMDguNTUgMTQ5LjEyIDIwOC41NSAxMjMuMTdDMjA4LjU1IDExMi41NSAyMTIuMTMgMTAyLjc4IDIxOC4wNyA5NC45MUMyMjguNjMgOTEuOTUgMjQwLjQxIDkwLjI0IDI1Mi44OSA5MC4yNEMyNjguMTggOTAuMjQgMjgyLjQzIDkyLjc2IDI5NC42MiA5Ny4wN0MyOTkuNzg3IDEwNC43ODkgMzAyLjU0IDExMy44NzEgMzAyLjUzIDEyMy4xNkMzMDIuNTQgMTQ5LjEzIDI4MS40OSAxNzAuMTYgMjU1LjU0IDE3MC4xNloiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0yNjIuMDEgOTAuNThDMjY0LjY2IDk0LjM4IDI2Ni4yMyA5OC45OCAyNjYuMjMgMTAzLjk2QzI2Ni4yMyAxMTYuOTMgMjU1LjcxIDEyNy40NiAyNDIuNzMgMTI3LjQ2QzIyOS43NiAxMjcuNDYgMjE5LjIzIDExNi45MyAyMTkuMjMgMTAzLjk2QzIxOS4yMyAxMDAuMzcgMjIwLjEgOTcgMjIxLjU1IDkzLjk1QzIzMS4xOCA5MS41NyAyNDEuNzggOTAuMjYgMjUyLjkgOTAuMjZDMjU1Ljk5IDkwLjI2IDI1OS4wMiA5MC4zOCAyNjIuMDEgOTAuNThaIiBmaWxsPSIjNjc0RjI3Ii8+CjxwYXRoIGQ9Ik0xMjAuNDQgMTcwLjE2Qzk0LjUxIDE3MC4xNiA3My40NSAxNDkuMTIgNzMuNDUgMTIzLjE3QzczLjQ1IDExMi41NSA3Ny4wMyAxMDIuNzggODIuOTcgOTQuOTFDOTMuNTMgOTEuOTUgMTA1LjMxIDkwLjI0IDExNy43OSA5MC4yNEMxMzMuMDggOTAuMjQgMTQ3LjMzIDkyLjc2IDE1OS41MiA5Ny4wN0MxNjQuNjg3IDEwNC43ODkgMTY3LjQ0IDExMy44NzEgMTY3LjQzIDEyMy4xNkMxNjcuNDQgMTQ5LjEzIDE0Ni40IDE3MC4xNiAxMjAuNDQgMTcwLjE2WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEyNi45MiA5MC41OEMxMjkuNTcgOTQuMzggMTMxLjE0IDk4Ljk4IDEzMS4xNCAxMDMuOTZDMTMxLjE0IDExNi45MyAxMjAuNjIgMTI3LjQ2IDEwNy42NCAxMjcuNDZDOTQuNjcgMTI3LjQ2IDg0LjE0IDExNi45MyA4NC4xNCAxMDMuOTZDODQuMTQgMTAwLjM3IDg1LjAxIDk3IDg2LjQ2IDkzLjk1Qzk2LjA5IDkxLjU3IDEwNi42OSA5MC4yNiAxMTcuODEgOTAuMjZDMTIwLjkgOTAuMjYgMTIzLjkyIDkwLjM4IDEyNi45MiA5MC41OFoiIGZpbGw9IiM2NzRGMjciLz4KPHBhdGggZD0iTTE5MS45NyAyNjMuMjJDMTY1LjY0IDI2OS41OSA5OS4xMjk5IDI3Ny41IDg2LjgyOTkgMjY1LjE4QzgxLjMxOTkgMjU5LjYyIDgyLjM3IDI1MS4yOSA4NC4xNiAyMzcuMDJDODUuODkgMjIyLjkxIDcyLjIxOTkgMjA3LjQzIDYyLjE0OTkgMjA2LjE3QzUwLjEwOTkgMjA0LjY0IDQzLjIwOTkgMjEzLjQ0IDQ3LjQ1OTkgMjI2LjE1QzU2LjgxOTkgMjU0LjAxIDM5LjAzOTkgMjYyLjk4IDM4LjIxOTkgMjgzLjY5QzM3LjczOTkgMjk1LjY5IDM0LjA0OTkgMzE1LjU0IDUyLjA4OTkgMzQxLjA5QzcyLjQ4OTkgMzY5Ljk4IDEwOC4yNyAzNzAuMzQgMTIwLjU4IDM2OS45MUMxMzUuMTIgMzY5LjQxIDE0MS4yMSAzNjguODYgMTQ0LjYyIDM2Mi4yNUMxNDguMzggMzU0Ljk1IDE0Ni42NiAzNTMuMTYgMTQ4LjIxIDM1MC41MUMxNTEuNjMgMzQ0LjczIDE1My4zNSAzNDUuNDQgMTU0LjkxIDMzOC45MkMxNTYuNiAzMzEuODEgMTUxLjU3IDMyNy44MyAxNTIuOCAzMjQuMzdDMTU1LjMyIDMxNy4xNyAxNjEuNjIgMzE4LjIgMTU1LjMgMzAwLjkyQzE3Ni41OSAyOTcuNyAxOTAuNTIgMjk0LjM5IDIwMy4wOCAyODcuMjRDMjI1LjgyIDI3NC4zNCAyMDUuOTYgMjU5LjgzIDE5MS45NyAyNjMuMjJaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNNDkuNjMgMjIwLjI4QzU0LjIzIDI0MS4xNCA1NS40NCAyNDguMjkgNDcuNDggMjY1LjFDMzYuNjQgMjg3Ljk4IDMyLjA4IDM1MS40OSA5OS4yMSAzNjMuNjFDMTQwIDM3MC45NyAxNDYuMDUgMzYwLjk0IDE0NC4zMSAzNTAuMzJDMTQzLjE5IDM0My40OCAxNDguOTcgMzQwLjgxIDE1MC4yNyAzMzguNDdDMTU0LjYzIDMzMC42NiAxNDguMjIgMzI3LjM5IDE0OC4xIDMyNC4yOEMxNDcuODcgMzE4LjQ0IDE1My43NSAzMTguNjQgMTU0LjY3IDMxMy4wMkMxNTYuMzYgMzAyLjc5IDE0NC4yMSAyOTkuMzMgMTU0Ljk4IDI5OC41NEMxNzUuNjEgMjk3LjAzIDE4OS41NSAyOTMuNjUgMjAxLjQ3IDI4NS4zMkMyMTIuNjMgMjc3LjU0IDIwNC44OSAyNjIuMjggMTg5Ljg0IDI2NS40OEMxNTQuNjYgMjcyLjk0IDEwMi42MSAyODIuMDIgODQuNTggMjY1LjQ1Qzc2LjUxIDI1OC4wNCA4Mi45OSAyNDkuNDYgODIuMjQgMjMyLjYyQzgxLjIxIDIwOS45MSA0NS40NSAyMDEuMzQgNDkuNjMgMjIwLjI4Wk05Ny4wNyAzNzMuODZDNzUuNTggMzcwLjA4IDU4LjM2IDM1OS43NyA0Ny4yNiAzNDQuMDdDMzAuMDcgMzE5LjcyIDMxLjMyIDMwMC4yOCAzMi4xNiAyODcuNDNDMzIuMjUgMjg1Ljk4IDMyLjMzIDI4NC42MSAzMi4zOSAyODMuMzRDMzIuNzUgMjc0LjM1IDM1LjgyIDI2Ny41NyAzOC44IDI2MC45OEM0My4yMSAyNTEuMjYgNDcuMDEgMjQyLjg4IDQxLjkgMjI3LjY4QzM5LjEzIDIxOS40MiA0MC4xNiAyMTEuNyA0NC43MyAyMDYuNTRDNDguODIgMjAxLjkgNTUuMzkgMTk5Ljc4IDYyLjc1IDIwMC43QzYyLjg2IDIwMC43MyA2My41MiAyMDAuODMgNjMuNjEgMjAwLjg0Qzc2Ljk1IDIwMy4xOCA5MiAyMjEuMDQgODkuOTQgMjM3Ljc5Qzg4LjI1IDI1MS40MSA4Ny42MSAyNTggOTEuMDQgMjYxLjQ1QzkxLjY1IDI2Mi4wNyA5My44MiAyNjMuNjYgMTAwLjQ2IDI2NC44M0MxMjQuMSAyNjguOTggMTcwLjg1IDI2Mi42IDE5MC4zOCAyNTcuODZDMTkzLjY1IDI1Ny4wNyAxOTcuMzEgMjU2Ljk5IDIwMC45MiAyNTcuNjNDMjEwLjE4IDI1OS4yNSAyMTcuNDMgMjY1LjA0IDIxOC45NiAyNzIuMDZDMjE5Ljg3IDI3Ni4yNyAyMTkuNDIgMjg0LjQ2IDIwNi4xOSAyOTEuOThDMTkzLjg4IDI5OC45NyAxODAuNiAzMDIuNDIgMTYyLjc1IDMwNS4zNUMxNjcuNTEgMzE3Ljc0IDE1NS43OSAzMjIuNSAxNTguMTUgMzI3LjExQzE2MS41OCAzMzMuODYgMTYwLjYxIDMzOS43MSAxNTMuNTcgMzQ2LjI0QzE0OC41MyAzNTAuOTEgMTU0LjYxIDM1Ni4xOSAxNDkuODcgMzY0Ljc3QzE0NC41NCAzNzQuNDQgMTM0LjgyIDM3NC45NCAxMjAuOTYgMzc1LjQxQzExMi40OSAzNzUuNzEgMTA0LjY5IDM3NS4xOSA5Ny4wNyAzNzMuODZaIiBmaWxsPSIjQ0NDRkQ0Ii8+Cjwvc3ZnPg==","bore":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHhtbG5zOnN2Z2pzPSJodHRwOi8vc3ZnanMuY29tL3N2Z2pzIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgeD0iMCIgeT0iMCIgdmlld0JveD0iMCAwIDUxMiA1MTIiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDUxMiA1MTIiIHhtbDpzcGFjZT0icHJlc2VydmUiIGNsYXNzPSIiPjxnPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBzdHlsZT0iIiBmaWxsPSIjZmZkOTNiIiBkYXRhLW9yaWdpbmFsPSIjZmZkOTNiIj48L2NpcmNsZT48cGF0aCBkPSJNNTEyIDI1NmMwIDE0MS40NC0xMTQuNjQgMjU2LTI1NiAyNTYtODAuNDggMC0xNTIuMzItMzcuMTItMTk5LjI4LTk1LjI4IDQzLjkyIDM1LjUyIDk5Ljg0IDU2LjcyIDE2MC43MiA1Ni43MiAxNDEuMzYgMCAyNTYtMTE0LjU2IDI1Ni0yNTYgMC02MC44OC0yMS4yLTExNi44LTU2LjcyLTE2MC43MkM0NzQuOCAxMDMuNjggNTEyIDE3NS41MiA1MTIgMjU2eiIgc3R5bGU9IiIgZmlsbD0iI2Y0YzUzNCIgZGF0YS1vcmlnaW5hbD0iI2Y0YzUzNCIgY2xhc3M9IiI+PC9wYXRoPjxwYXRoIGQ9Ik0zMDMuNDI0IDIyMS4xNjhjNS42IDIzLjA3MiAyNiAzOS4yIDQ5LjY0OCAzOS4yIDIzLjY4IDAgNDQuMTYtMTYuMTI4IDQ5Ljc2LTM5LjIxNiAxLjU1Mi02LjQzMiA4LTEwLjM2OCAxNC40OC04LjgzMiA2LjQzMiAxLjU2OCAxMC4zODQgOC4wNDggOC44MzIgMTQuNDk2LTguMjQgMzMuODcyLTM4LjI4OCA1Ny41MzYtNzMuMDcyIDU3LjUzNi0zNC43NjggMC02NC43NjgtMjMuNjY0LTcyLjk2LTU3LjU1Mi0xLjU2OC02LjQ0OCAyLjM4NC0xMi45MjggOC44MzItMTQuNDhhMTEuOTk1IDExLjk5NSAwIDAgMSAxNC40OCA4Ljg0OHpNMTA5LjE2OCAyMjEuMTY4YzUuNiAyMy4wNzIgMjYgMzkuMiA0OS42NDggMzkuMiAyMy42OCAwIDQ0LjE2LTE2LjEyOCA0OS43Ni0zOS4yMTYgMS41NjgtNi40MzIgOC4wMzItMTAuMzY4IDE0LjQ4LTguODMyIDYuNDMyIDEuNTY4IDEwLjM4NCA4LjA0OCA4LjgzMiAxNC40OTYtOC4yNCAzMy44NzItMzguMjg4IDU3LjUzNi03My4wNzIgNTcuNTM2LTM0Ljc2OCAwLTY0Ljc2OC0yMy42NjQtNzIuOTYtNTcuNTUyLTEuNTY4LTYuNDQ4IDIuMzg0LTEyLjkyOCA4LjgzMi0xNC40OCA2LjU5Mi0xLjU2OCAxMi45NDQgMi41MjggMTQuNDggOC44NDh6TTMxNS42MzIgMzg1LjY5NmMwIDMzLjAwOC0yNi43NjggNTkuNjE2LTU5LjYgNTkuNjE2LTMzLjAwOCAwLTU5LjYxNi0yNi42MDgtNTkuNjE2LTU5LjYxNiAwLTMyLjg0OCAyNi42MDgtNTkuNjE2IDU5LjYxNi01OS42MTYgMzIuODMyIDAgNTkuNiAyNi43NjggNTkuNiA1OS42MTZ6IiBzdHlsZT0iIiBmaWxsPSIjM2U0MzQ3IiBkYXRhLW9yaWdpbmFsPSIjM2U0MzQ3Ij48L3BhdGg+PHBhdGggZD0iTTM0NS43MjggMTA1LjQwOHYxNC4xMjhIMjkwLjMyVjEwNi44YzQuMzM2LTUuMDQgMjcuMTM2LTMxLjM0NCAzMS43Ni0zNS44MjQtNS4zMTIuMjg4LTIzLjkyIDAtMjkuNTIgMFY1Ny41NTJoNTEuMzQ0djExLjYxNmMtMjcuMjggMzEuNDcyLTIwLjU2IDIzLjY0OC0zMi4wMzIgMzYuMjQgOS42NDgtLjU2IDYuMTYgMCAzMy44NTYgMHpNNDQ4LjgxNiA4MC45NDR2MTkuNmgtNzYuODMyVjgyLjg4YzYuMDE2LTYuOTkyIDM3LjYzMi00My40NTYgNDQuMDQ4LTQ5LjY2NC03LjM3Ni4zODQtMzMuMTg0IDAtNDAuOTQ0IDB2LTE4LjY0aDcxLjJ2MTYuMDk2Yy0zNy44NCA0My42NDgtMjguNTI4IDMyLjc4NC00NC40MzIgNTAuMjU2IDEzLjM5Mi0uNzY4IDguNTQ0LjAxNiA0Ni45Ni4wMTZ6IiBzdHlsZT0iIiBmaWxsPSIjZTI0YjRiIiBkYXRhLW9yaWdpbmFsPSIjZTI0YjRiIj48L3BhdGg+PHBhdGggZD0ibTQyNS42IDIwNC4xOTItOTQuNDY0LTM1LjQwOGMtNS41ODQtMi4wOTYtOC40MTYtOC4zMi02LjMyLTEzLjkwNGExMC43OTQgMTAuNzk0IDAgMCAxIDEzLjkwNC02LjMybDk0LjQ2NCAzNS40MDhjNS41ODQgMi4wOTYgOC40MTYgOC4zMiA2LjMyIDEzLjkwNHMtOC4zMiA4LjQxNi0xMy45MDQgNi4zMnpNODYuNCAyMDQuMTkybDk0LjQ2NC0zNS40MDhjNS41ODQtMi4wOTYgOC40MTYtOC4zMiA2LjMyLTEzLjkwNHMtOC4zMDQtOC40MTYtMTMuOTA0LTYuMzJsLTk0LjQ2NCAzNS40MDhjLTUuNTg0IDIuMDk2LTguNDE2IDguMzItNi4zMiAxMy45MDRzOC4zMiA4LjQxNiAxMy45MDQgNi4zMnoiIHN0eWxlPSIiIGZpbGw9IiNmNGM1MzQiIGRhdGEtb3JpZ2luYWw9IiNmNGM1MzQiIGNsYXNzPSIiPjwvcGF0aD48L2c+PC9zdmc+","shit":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTU4IiBoZWlnaHQ9IjE1OCIgdmlld0JveD0iMCAwIDE1OCAxNTgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik05My4zNzQ5IDI4LjE0NjhMNzYuNjM5OSA0NC44ODEyQzcwLjM3MTQgNDQuODgxMiA2NC42OTAyIDQyLjM0MTIgNjAuNTgxOSAzOC4yMjk1QzU2LjQ3MDIgMzQuMTIxMiA1My45MjkyIDI4LjQ0IDUzLjkyOTIgMjIuMTcxOEM1My45MjkyIDExLjQ2NjEgNjEuMzMzIDIuNDk1MjYgNzEuMjk5NyAwLjA5NjU1NzZDNzEuMjIyOSAwLjQwNzY0IDcxLjE1NDEgMC43MjA2NTkgNzEuMDkzNSAxLjAzNTNDNzAuODA2NSAyLjQ4NDczIDcwLjY2MjggMy45NTg4OSA3MC42NjQ2IDUuNDM2NDZDNzAuNjY0NiAxMS43MDQ5IDczLjIwNTUgMTcuMzg2MSA3Ny4zMTcyIDIxLjQ5NDFDODEuNDI1MiAyNS42MDYyIDg3LjEwNjggMjguMTQ2OCA5My4zNzQ5IDI4LjE0NjhaIiBmaWxsPSIjQTU0RDJGIi8+CjxwYXRoIGQ9Ik05My4zNzQ5IDI4LjE0NjhMODQuNjU1OSAzNi44NjYyQzgwLjI0MTUgMzUuOTUzNiA3Ni4yOTczIDMzLjc1NzQgNzMuMjI4NCAzMC42ODY5QzY5LjExNjcgMjYuNTgwMSA2Ni41NzU0IDIwLjkwMTQgNjYuNTc1NCAxNC42MjkyQzY2LjU3NTQgOS41Mjc4NCA2OC4yNTYgNC44MjY3MiA3MS4wOTMyIDEuMDM1NjRDNzAuODA2MiAyLjQ4NDk3IDcwLjY2MjUgMy45NTkwMyA3MC42NjQzIDUuNDM2NUM3MC42NjQzIDExLjcwNSA3My4yMDU1IDE3LjM4NjIgNzcuMzE3MiAyMS40OTQyQzgxLjQyNTIgMjUuNjA2MiA4Ny4xMDY4IDI4LjE0NjggOTMuMzc0OSAyOC4xNDY4WiIgZmlsbD0iI0JDNkE0NiIvPgo8cGF0aCBkPSJNMTI1LjcxMyA1MC44NTMxVjUwLjg1NjJDMTI1LjcxMyA2My4zOTY1IDExNS41NDcgNzMuNTYzNSAxMDMuMDAzIDczLjU2MzVINTQuOTkzNkM0Mi40NTMyIDczLjU2MzUgMzIuMjg2NiA2My4zOTY1IDMyLjI4NjYgNTAuODU2NVY1MC44NTI4QzMyLjI4NjYgMzguMzEzNyA0Mi40NTMyIDI4LjE0NzEgNTQuOTkzNiAyOC4xNDcxSDEwMy4wMDNDMTE1LjU0NyAyOC4xNDcxIDEyNS43MTMgMzguMzE0IDEyNS43MTMgNTAuODUzMVoiIGZpbGw9IiNBNTREMkYiLz4KPHBhdGggZD0iTTE1MS4yIDkyLjAwNzhDMTUxLjIgMTA0LjU0OCAxNDEuMDMyIDExNC43MTUgMTI4LjQ5MyAxMTQuNzE1SDI5LjUwNjhDMjMuMjM2MiAxMTQuNzE1IDE3LjU1NzQgMTEyLjE3NCAxMy40NDkxIDEwOC4wNjJDOS4zMzg2NiAxMDMuOTU0IDYuNzk3MzkgOTguMjc4OCA2Ljc5NzM5IDkyLjAwNzhDNi43OTczOSA3OS40NjQxIDE2Ljk2NDMgNjkuMjk3NSAyOS41MDY4IDY5LjI5NzVIMTI4LjQ5M0MxMzQuNzY0IDY5LjI5NzUgMTQwLjQzOSA3MS44Mzg0IDE0NC41NDcgNzUuOTUwMUMxNDguNjU5IDgwLjA1NzIgMTUxLjIgODUuNzM2IDE1MS4yIDkyLjAwNzhaIiBmaWxsPSIjQTU0RDJGIi8+CjxwYXRoIGQ9Ik0xNTEuMiA5Mi4wMDc5QzE1MS4yIDk3LjUxNDQgMTQ5LjIzOSAxMDIuNTY0IDE0NS45NzYgMTA2LjQ5NUg0NC4yNjg3QzQxLjAwMzIgMTAyLjU2NCAzOS4wNDIxIDk3LjUxNDQgMzkuMDQyMSA5Mi4wMDc5QzM5LjA0MjEgNzkuNDY0MSA0OS4yMDg3IDY5LjI5NzUgNjEuNzUyNCA2OS4yOTc1SDEyOC40OTNDMTM0Ljc2NCA2OS4yOTc1IDE0MC40MzkgNzEuODM4NSAxNDQuNTQ3IDc1Ljk1MDJDMTQ4LjY1OSA4MC4wNTczIDE1MS4yIDg1LjczNiAxNTEuMiA5Mi4wMDc5Wk0xMjUuNzEzIDUwLjg1MzJWNTAuODU2M0MxMjUuNzEzIDU1LjMwOTMgMTI0LjQzMyA1OS40NTk5IDEyMi4yMTggNjIuOTY1NUg1Ny4wNjMzQzU0Ljg0ODggNTkuNDU5OSA1My41Njg4IDU1LjMwOTMgNTMuNTY4OCA1MC44NTYzVjUwLjg1MzJDNTMuNTY4OCAzOC4zMTM4IDYzLjczNTQgMjguMTQ2OSA3Ni4yNzU3IDI4LjE0NjlIMTAzLjAwM0MxMTUuNTQ3IDI4LjE0NjkgMTI1LjcxMyAzOC4zMTM4IDEyNS43MTMgNTAuODUzMloiIGZpbGw9IiNCQzZBNDYiLz4KPHBhdGggZD0iTTE1MC4zMTcgMTEzLjAyOUMxMzcuNjAxIDEzOS42MjYgMTEwLjQ0OSAxNTggNzkgMTU4QzU3LjkzNzIgMTU4IDM4LjgwMzIgMTQ5Ljc1OCAyNC42NDE4IDEzNi4zMjVDMTcuNjU3NCAxMjkuNjk5IDExLjg4MjEgMTIxLjgxMSA3LjY4MzM2IDExMy4wMjlDOS4xNjQ0NCAxMTIuNzMxIDEwLjY3MTYgMTEyLjU4MSAxMi4xODI0IDExMi41ODJIMTQ1LjgxOEMxNDcuMzYgMTEyLjU4MiAxNDguODYyIDExMi43MzggMTUwLjMxNyAxMTMuMDI5WiIgZmlsbD0iI0E1NEQyRiIvPgo8cGF0aCBkPSJNMTUwLjMxNyAxMTMuMDI5QzEzNy42MDEgMTM5LjYyNiAxMTAuNDQ5IDE1OCA3OSAxNThDNTcuOTM3MiAxNTggMzguODAzMiAxNDkuNzU4IDI0LjY0MTggMTM2LjMyNUMyNC42MjYyIDEzNS45ODEgMjQuNjE4NSAxMzUuNjM3IDI0LjYxODcgMTM1LjI5M0MyNC42MTg3IDEyMi43NSAzNC43ODU2IDExMi41ODIgNDcuMzI5MyAxMTIuNTgySDE0NS44MThDMTQ3LjM2IDExMi41ODIgMTQ4Ljg2MiAxMTIuNzM4IDE1MC4zMTcgMTEzLjAyOVoiIGZpbGw9IiNCQzZBNDYiLz4KPC9zdmc+","nice":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjgzIiBoZWlnaHQ9IjI4MyIgdmlld0JveD0iMCAwIDI4MyAyODMiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik0xNzcuMzUxIDEwOS45NjRIOTYuMzY1N0M5NC4zMTIzIDEwOS45NjQgOTIuMzE1NSAxMDkuMjkgOTAuNjgzIDEwOC4wNDRDODkuMDUwNSAxMDYuNzk4IDg3Ljg3MjggMTA1LjA1MSA4Ny4zMzEzIDEwMy4wN0M4Ni43ODk5IDEwMS4wODkgODYuOTE0NyA5OC45ODUxIDg3LjY4NjUgOTcuMDgyMkM4OC40NTgzIDk1LjE3OTIgODkuODM0MyA5My41ODI4IDkxLjYwMjYgOTIuNTM4OEMxMjYuODg4IDcxLjY4OTIgMTQ1LjIxNiA0Ny4zNjc5IDE0Ny42MzMgMTguMTg1N0MxNDguNDc2IDguMDU4MDQgMTU3LjQ5NyAtMC4wMzE2MDcyIDE2Ny43MzYgMC4xMDIzNDhDMTc4LjE4NSAwLjI2OTMyNCAxODcuOTc0IDQuNDU3NDUgMTk1LjMwNSAxMS44OTY2QzIwMi42NDIgMTkuMzQyNyAyMDYuNjg2IDI5LjIwMyAyMDYuNjg5IDM5LjY2MDJWNDIuODA5N0MyMDYuNjg5IDY4LjM1NDYgMTk5LjEyMyA4NC42NDIzIDE4NS4xNjIgMTA1Ljc2MkMxODQuMzA5IDEwNy4wNTQgMTgzLjE0OSAxMDguMTEzIDE4MS43ODUgMTA4Ljg0N0MxODAuNDIyIDEwOS41OCAxNzguODk5IDEwOS45NjMgMTc3LjM1MSAxMDkuOTY0WiIgZmlsbD0iI0Y0QzUzNCIvPgo8cGF0aCBkPSJNMjUxIDEyMC4zNzdDMjUxIDEwNC4xNzkgMjM5LjY1MiA5MSAyMjUuNzAyIDkxSDk1LjU4NDhDOTQuMTM5MSA5MSA5Mi43MTk2IDkxLjQ1MDQgOTEuNDc1OSA5Mi4zMDUyQzgyLjM0MjEgOTguNTc2MyA1MC40MTM5IDEwMy43MzkgNDMuMDAzNiAxMDcuODg4QzQwLjQxODkgMTA5LjMzNSAzNy45Nzc2IDExMC43MDIgMzUuNzU3MiAxMTEuOTkxQzM0LjQxNjEgMTEyLjc3IDMzLjI4ODMgMTEzLjk2NyAzMi41IDExNS40NDhDMzEuNzExOCAxMTYuOTI5IDMxLjI5NDIgMTE4LjYzNiAzMS4yOTQzIDEyMC4zNzdWMjE3LjA3MUMzMS4yOTQyIDIxOC44MTIgMzEuNzExOCAyMjAuNTE5IDMyLjUgMjIyQzMzLjI4ODMgMjIzLjQ4MSAzNC40MTYxIDIyNC42NzggMzUuNzU3MiAyMjUuNDU3QzY4LjM4MDYgMjQ0LjM5NiAxMDcuMzc3IDI3MCAxMzkgMjcwQzE0My44OTcgMjcwIDE1OS43MzMgMjY5Ljk0NSAxNjQuODgzIDI2OS44ODlDMTcwLjU3OSAyNjkuODI3IDE3Ni40NjggMjY5Ljc2MiAxODIuNjQyIDI2OS43NjJMMTkyLjUgMjY5Ljg4OUMyMDYuNDQ5IDI2OS44ODkgMjIzLjUxNiAyNTYuNTg0IDIyMy41MTYgMjQwLjM4NUMyMjMuNTE2IDIzNC45MzggMjIyLjIzNCAyMjkuODM0IDIyMCAyMjUuNDU2QzIyNy4yNjggMjIwLjI4OSAyMzQgMjE0IDIzNS41IDIwM0MyMzYuMjM2IDE5Ny42MDQgMjM1LjIzNCAxODkuODMxIDIzMyAxODUuNDUzQzI0MC4yNjggMTgwLjI4NiAyNDcuNSAxNzAuOTggMjQ3LjUgMTYwLjM3OUMyNDcuNSAxNTIuNzYgMjQ0Ljk4OSAxNDUuODEgMjQwLjg3OSAxNDAuNTg1QzI0NS4zNTUgMTM1LjEwNyAyNTEgMTI3Ljk2MSAyNTEgMTIwLjM3N1oiIGZpbGw9IiNGRkQ5M0IiLz4KPC9zdmc+","fire":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODQiIGhlaWdodD0iODQiIHZpZXdCb3g9IjAgMCA4NCA4NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkuMTM5NTYgNDAuOTQ4MkM5LjEzOTU2IDQwLjk0ODIgMTIuNDU2NyA0NS44MjE1IDE5LjQwOTIgNDkuOTQ2NUMxOS40MDkyIDQ5Ljk0NjUgMTQuMzczOSA3LjM5MDg1IDQ3LjE4MjIgMEMzOC43NzY2IDMwLjg0OTkgNTcuODc0MyAzOS41NSA2NC44MzU4IDIzLjI1MTRDNzYuNDYxNSAzOC43NzMyIDY3LjYzNDUgNTIuMzE1MSA2Ny42MzQ1IDUyLjMxNTFDNzIuNDAxNSA1My4wMDE5IDc2LjQwNTggNDcuNzkzOSA3Ni40MDU4IDQ3Ljc5MzlDNzYuNDQxNSA0OC40MzU1IDc2LjQ2MTUgNDkuMDgxNCA3Ni40NjE1IDQ5LjczMkM3Ni40NjE3IDY4LjYzNyA2MS4xMzYxIDgzLjk2MjcgNDIuMjMwOSA4My45NjI3QzIzLjMyNTYgODMuOTYyNyA4IDY4LjYzNyA4IDQ5LjczMThDOCA0Ni42OTUgOC4zOTc1MSA0My43NTE0IDkuMTM5NTYgNDAuOTQ4MloiIGZpbGw9IiNGRjY1MzYiLz4KPHBhdGggZD0iTTc2LjQwNiA0Ny43OTM5Qzc2LjQwNiA0Ny43OTM5IDcyLjQwMTcgNTMuMDAxOSA2Ny42MzQ2IDUyLjMxNTFDNjcuNjM0NiA1Mi4zMTUxIDc2LjQ2MTcgMzguNzczMiA2NC44MzYgMjMuMjUxNEM1Ny44NzQ1IDM5LjU1IDM4Ljc3NjcgMzAuODQ5OSA0Ny4xODI0IDBDNDUuNDI1MiAwLjM5NTg3MSA0My43Nzc0IDAuODkzMjUxIDQyLjIzMDkgMS40Nzg4NlY4My45NjI3QzYxLjEzNjEgODMuOTYyNyA3Ni40NjE3IDY4LjYzNyA3Ni40NjE3IDQ5LjczMThDNzYuNDYxNyA0OS4wODEzIDc2LjQ0MTcgNDguNDM1NSA3Ni40MDYgNDcuNzkzOVoiIGZpbGw9IiNGRjY1MzYiLz4KPHBhdGggZD0iTTI3LjIxODYgNjguOTUwNEMyNy4yMTg2IDc3LjI0MTQgMzMuOTM5OSA4My45NjI3IDQyLjIzMDkgODMuOTYyN0M1MC41MjE4IDgzLjk2MjcgNTcuMjQzMSA3Ny4yNDE0IDU3LjI0MzEgNjguOTUwNEM1Ny4yNDMxIDY0LjUxMjcgNTUuMzE3NyA2MC41MjQ4IDUyLjI1NjUgNTcuNzc2NUM0Ni40NTIzIDY1LjY2MiAzOC4xODEgNTMuNzAwNCA0NC42MjcxIDQ0Ljk2NTNDNDQuNjI3MSA0NC45NjUzIDI3LjIxODYgNDcuMTQ2OSAyNy4yMTg2IDY4Ljk1MDRaIiBmaWxsPSIjRkJCRjAwIi8+CjxwYXRoIGQ9Ik01Ny4yNDMxIDY4Ljk1MDRDNTcuMjQzMSA2NC41MTI3IDU1LjMxNzcgNjAuNTI0OCA1Mi4yNTY1IDU3Ljc3NjVDNDYuNDUyMyA2NS42NjIgMzguMTgxIDUzLjcwMDQgNDQuNjI3MSA0NC45NjUzQzQ0LjYyNzEgNDQuOTY1MyA0My42ODEyIDQ1LjA4NDIgNDIuMjMwOSA0NS41NDE5VjgzLjk2MjdDNTAuNTIxOCA4My45NjI3IDU3LjI0MzEgNzcuMjQxNCA1Ny4yNDMxIDY4Ljk1MDRaIiBmaWxsPSIjRkJCRjAwIi8+Cjwvc3ZnPg=="};
+    var started = false;
 
-    var MIRRORS = ['cub.best', 'kurwa-bober.ninja', 'nackhui.com', 'cub.watch'];
-
-    var TYPES = ['fire', 'nice', 'think', 'bore', 'shit'];
-
-    var TXT = {
-        uk: {
-            title: 'Реакції',
-            ready: 'Ви вже залишили реакцію',
-            fail: 'Не вдалося завантажити реакції',
-            fire: 'Супер', nice: 'Непогано', think: 'Цікаво', bore: 'Нудно', shit: 'Погано'
-        },
-        ru: {
-            title: 'Реакции',
-            ready: 'Вы уже оставили реакцию',
-            fail: 'Не удалось загрузить реакции',
-            fire: 'Супер', nice: 'Неплохо', think: 'Смотрибельно', bore: 'Скука', shit: 'Плохо'
-        },
-        en: {
-            title: 'Reactions',
-            ready: 'You have already left a reaction',
-            fail: 'Could not load reactions',
-            fire: 'Great', nice: 'Nice', think: 'Interesting', bore: 'Boring', shit: 'Bad'
-        }
-    };
-
-    function lang() {
-        var l = 'uk';
-        try { l = Lampa.Storage.get('language', 'uk') || 'uk'; } catch (e) {}
-        if (l === 'uk') return 'uk';
-        if (l === 'ru' || l === 'be') return 'ru';
-        return 'en';
+    function number(n) {
+        if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+        if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+        return String(n);
     }
 
-    function t(key) {
-        var set = TXT[lang()] || TXT.en;
-        return set[key] || key;
-    }
-
-    function noty(text) {
-        try { Lampa.Noty.show(text); } catch (e) {}
-    }
-
-    // ---------- tiny storage helpers ----------
-
-    function storeGet(key, def) {
-        try { return Lampa.Storage.get(key, def); } catch (e) { return def; }
-    }
-    function storeSet(key, val) {
-        try { Lampa.Storage.set(key, val); } catch (e) {}
-    }
-
-    // Reuses the exact same device id Lampa's own core already keeps
-    // (core/app.js sets 'lampa_uid' on first run on every build, CUB or not),
-    // so votes line up with whatever identity the app already uses.
     function uid() {
-        var v = storeGet('lampa_uid', '');
-        if (v) return v;
-        v = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-            var r = Math.random() * 16 | 0;
-            var o = c === 'x' ? r : (r & 0x3 | 0x8);
-            return o.toString(16);
-        });
-        storeSet('lampa_uid', v);
-        return v;
+        var value = Lampa.Storage.get('cub_reactions_uid', '') || Lampa.Storage.get('lampa_uid', '');
+        if (!value) value = 'p' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        Lampa.Storage.set('cub_reactions_uid', value);
+        return value;
     }
 
-    // Same storage shape CUB itself uses for "did I already vote" (per card id,
-    // array of voted types) - kept identical on purpose for compatibility.
-    function voted(card_key, type, add) {
-        var mine = storeGet('mine_reactions', {});
-        if (!mine[card_key]) mine[card_key] = [];
+    function request(path, success, failure) {
+        var network = new Lampa.Reguest();
+        network.timeout(5000);
+        function attempt(index) {
+            if (index >= HOSTS.length) return failure();
+            network.silent(HOSTS[index] + path, function (json) {
+                if (json && json.secuses === true) success(json);
+                else attempt(index + 1);
+            }, function () { attempt(index + 1); });
+        }
+        attempt(0);
+    }
 
-        var already = mine[card_key].indexOf(type) >= 0;
+    function render(movie, root) {
+        if (!movie || !movie.id || !root || !root.length) return;
+        if (root.find('.reactions--plugin, .cub_reactions_row').length) return;
+        var buttons = root.find('.full-start-new__buttons, .full-start__buttons, .full-descr__buttons').first();
+        var details = root.find('.full-start-new__details, .full-start__details, .full-descr__details').first();
+        if (!buttons.length && !details.length) return;
+        var tv = movie.media_type === 'tv' || movie.type === 'tv' ||
+            movie.number_of_seasons !== undefined || !!movie.first_air_date || !!(movie.name && !movie.title);
+        var key = (tv ? 'tv_' : 'movie_') + movie.id;
+        var storageKey = 'cub_reactions_voted_' + key;
+        var row = $('<div class="cub-reactions-container reactions--plugin"></div>');
+        var entries = [];
+        var pending = false;
+        var loaded = false;
+        if (buttons.length) buttons.before(row);
+        else details.after(row);
 
-        if (add && !already) {
-            mine[card_key].push(type);
-            storeSet('mine_reactions', mine);
+        function alive() { return document.documentElement.contains(row[0]); }
+        function sort() {
+            entries.sort(function (a, b) { return b.count - a.count || a.order - b.order; });
+            entries.forEach(function (entry) { row.append(entry.element); });
+        }
+        function refresh(entry) {
+            entry.element.attr('data-count', entry.count);
+            entry.element.find('.cub-reaction-item__count').text(number(entry.count));
         }
 
-        return already;
-    }
+        TYPES.forEach(function (type, order) {
+            var item = $('<div class="cub-reaction-item selector reaction reaction--' + type + '" role="button"></div>');
+            item.attr('title', LABELS[type]).attr('aria-label', LABELS[type]);
+            item.append($('<img class="cub-reaction-item__icon" alt="">').attr('src', ICONS[type]));
+            item.append('<span class="cub-reaction-item__count">0</span>');
+            var entry = {type: type, order: order, count: 0, element: item};
+            entries.push(entry);
+            if (Lampa.Storage.get(storageKey, '') === type) item.addClass('reaction--voted');
+            item.on('hover:enter click', function () {
+                if (!alive() || !loaded || pending || Lampa.Storage.get(storageKey, '')) return;
+                pending = true;
+                request('/api/reactions/add/' + key + '/' + type + '?uid=' + encodeURIComponent(uid()), function () {
+                    pending = false;
+                    Lampa.Storage.set(storageKey, type);
+                    if (!alive()) return;
+                    entry.count++;
+                    refresh(entry);
+                    row.find('.cub-reaction-item').removeClass('reaction--voted');
+                    item.addClass('reaction--voted');
+                    sort();
+                    Lampa.Noty.show('Реакція збережена');
+                }, function () {
+                    pending = false;
+                    if (alive()) Lampa.Noty.show('Не вдалося відправити реакцію');
+                });
+            });
+            row.append(item);
+        });
 
-    // ---------- mirror resolution & networking ----------
-
-    var mirror_cache = null;
-
-    function knownMirror() {
-        if (mirror_cache) return mirror_cache;
-
-        var stored = storeGet('cub_reactions_mirror', '');
-        if (stored) { mirror_cache = stored; return stored; }
-
-        // Piggyback on any CUB remnants already present in this build, if any.
-        try {
-            var host = window.localStorage.getItem('cub_alive') || window.localStorage.getItem('cub_domain');
-            if (host) {
-                host = host.replace(/^https?:\/\//, '');
-                mirror_cache = host;
-                return host;
+        request('/api/reactions/get/' + key, function (json) {
+            if (!alive()) return;
+            if (!Array.isArray(json.result)) {
+                row.addClass('cub-reactions--error');
+                return;
             }
-        } catch (e) {}
-
-        return null;
-    }
-
-    function rememberMirror(m) {
-        mirror_cache = m;
-        storeSet('cub_reactions_mirror', m);
-    }
-
-    function forgetMirror() {
-        mirror_cache = null;
-        storeSet('cub_reactions_mirror', '');
-    }
-
-    function ajax(url, as_json, cb, errcb) {
-        var opts = {
-            url: url,
-            method: 'GET',
-            timeout: 5000,
-            success: function (data) { cb(data); },
-            error: function () { errcb && errcb(); }
-        };
-        if (as_json) opts.dataType = 'json';
-        $.ajax(opts);
-    }
-
-    // Tries the known/cached mirror first, then falls back through the list,
-    // on the REAL request (no separate throwaway ping), caching whichever
-    // mirror actually answers for future calls.
-    function withMirror(build_path, as_json, cb) {
-        var known = knownMirror();
-        var order = known ? [known].concat(MIRRORS.filter(function (m) { return m !== known; })) : MIRRORS.slice();
-
-        (function step(i) {
-            if (i >= order.length) return cb(null, null);
-
-            var m = order[i];
-
-            ajax('https://' + m + build_path, as_json, function (data) {
-                rememberMirror(m);
-                cb(m, data);
-            }, function () {
-                if (m === known) forgetMirror();
-                step(i + 1);
+            entries.forEach(function (entry) {
+                json.result.forEach(function (value) {
+                    if (value.type === entry.type) entry.count = Math.max(0, parseInt(value.counter, 10) || 0);
+                });
+                refresh(entry);
             });
-        })(0);
-    }
-
-    function fetchReactions(card_key, cb) {
-        withMirror('/api/reactions/get/' + card_key, true, function (m, json) {
-            cb((json && json.result) || []);
-        });
-    }
-
-    function sendReaction(card_key, type, cb, errcb) {
-        withMirror('/api/reactions/add/' + card_key + '/' + type + '?uid=' + encodeURIComponent(uid()), false, function (m) {
-            if (m) cb(); else (errcb && errcb());
-        });
-    }
-
-    function iconUrl(type) {
-        var m = knownMirror() || MIRRORS[0];
-        return 'https://' + m + '/img/reactions/' + type + '.svg';
-    }
-
-    // ---------- styling (mirrors CUB's own reaction.scss / start_new.scss rules) ----------
-
-    function injectStyle() {
-        if (document.getElementById('cub_reactions_style')) return;
-
-        var css = '' +
-            '.cub_reactions_row{display:flex;flex-wrap:wrap;margin:-0.5em;margin-bottom:1em;min-height:3.6em;align-items:center}' +
-            '.cub_reactions_row>div{padding:0.5em}' +
-            '.reaction{display:flex;align-items:center;flex-shrink:0;padding:0.5em;background-color:rgba(0,0,0,0.3);border-radius:5em}' +
-            '.reaction__icon{width:1.6em;height:1.6em;opacity:0;transition:opacity .2s}' +
-            '.reaction__count{padding:0 0.5em;font-weight:600;font-size:1.1em}' +
-            '.reaction--voted{background-color:rgba(255,255,255,0.3)}' +
-            '.button--cub-reaction svg{width:1.6em;height:1.6em}';
-
-        var style = document.createElement('style');
-        style.id = 'cub_reactions_style';
-        style.type = 'text/css';
-        style.appendChild(document.createTextNode(css));
-        document.head.appendChild(style);
-    }
-
-    var REACTION_BTN_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-        'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
-        '<circle cx="12" cy="12" r="9"/>' +
-        '<path d="M8.5 14c0.8 1.3 2 2 3.5 2s2.7-0.7 3.5-2"/>' +
-        '<circle cx="9" cy="9.5" r="0.9" fill="currentColor" stroke="none"/>' +
-        '<circle cx="15" cy="9.5" r="0.9" fill="currentColor" stroke="none"/>' +
-        '</svg>';
-
-    // ---------- card-page integration ----------
-
-    var ROW_ANCHORS = ['.full-start-new__rate-line', '.full-start__rate-line'];
-    var BEFORE_ANCHORS = ['.full-start-new__details', '.full-start__details'];
-    var BUTTONS_ANCHORS = ['.full-start-new__buttons', '.full-start__buttons'];
-
-    function findFirst(root, list) {
-        for (var i = 0; i < list.length; i++) {
-            var el = root.find(list[i]).eq(0);
-            if (el.length) return el;
-        }
-        return null;
-    }
-
-    function placeRow(root, row) {
-        var after = findFirst(root, ROW_ANCHORS);
-        if (after) { after.after(row); return true; }
-
-        var before = findFirst(root, BEFORE_ANCHORS);
-        if (before) { before.before(row); return true; }
-
-        var buttons = findFirst(root, BUTTONS_ANCHORS);
-        if (buttons) { buttons.before(row); return true; }
-
-        return false;
-    }
-
-    function placeButton(root, btn) {
-        var buttons = findFirst(root, BUTTONS_ANCHORS);
-        if (buttons) { buttons.append(btn); return true; }
-        return false;
-    }
-
-    var render_token = 0;
-
-    function buildRow(reactions, card_key) {
-        var row = $('<div class="cub_reactions_row"></div>');
-
-        reactions = reactions.slice().sort(function (a, b) {
-            return a.counter > b.counter ? -1 : a.counter < b.counter ? 1 : 0;
-        });
-
-        reactions.forEach(function (r) {
-            var wrap = $('<div></div>');
-            var pill = $('<div class="reaction reaction--' + r.type + '"></div>');
-            var icon = $('<img class="reaction__icon">');
-            var count = $('<div class="reaction__count"></div>');
-
-            count.text(shortNumber(r.counter));
-
-            icon.on('load', function () { icon.css('opacity', 1); });
-            icon.attr('src', iconUrl(r.type));
-
-            if (voted(card_key, r.type)) pill.addClass('reaction--voted');
-
-            pill.append(icon).append(count);
-            wrap.append(pill);
-            row.append(wrap);
-        });
-
-        return row;
-    }
-
-    function shortNumber(n) {
-        n = parseInt(n, 10) || 0;
-        if (n < 1000) return String(n);
-        if (n < 1000000) return (n / 1000).toFixed(n % 1000 >= 100 ? 1 : 0).replace(/\.0$/, '') + 'K';
-        return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
-    }
-
-    function selectItems(card_key, data) {
-        return TYPES.map(function (type) {
-            var already = voted(card_key, type);
-            return {
-                type: type,
-                template: 'selectbox_icon',
-                icon: '<img src="' + iconUrl(type) + '" />',
-                title: t(type),
-                ghost: already,
-                noenter: already
-            };
-        });
-    }
-
-    function onFullCard(e) {
-        var root = e.object && e.object.activity && e.object.activity.render ? e.object.activity.render() : null;
-        if (!root || !root.length) return;
-        if (root.find('.cub_reactions_row, .reaction').length) return; // native reactions already present - don't duplicate
-
-        var movie = e.data && e.data.movie;
-        if (!movie) return;
-
-        var method = movie.name ? 'tv' : 'movie';
-        var card_key = method + '_' + movie.id;
-        var my_token = ++render_token;
-
-        injectStyle();
-
-        var row = $('<div class="cub_reactions_row"></div>');
-        var placed = placeRow(root, row);
-        if (!placed) return; // no known anchor on this build's card layout - nothing to hook into
-
-        var btn = $('<div class="full-start__button selector button--cub-reaction">' + REACTION_BTN_SVG + '<span>' + t('title') + '</span></div>');
-        placeButton(root, btn);
-
-        var reactions_data = [];
-
-        fetchReactions(card_key, function (result) {
-            if (my_token !== render_token) return; // navigated away before this answered
-
-            reactions_data = result || [];
-
-            var fresh_row = buildRow(reactions_data, card_key);
-            row.replaceWith(fresh_row);
-            row = fresh_row;
-        });
-
-        btn.on('hover:enter', function () {
-            Lampa.Select.show({
-                title: t('title'),
-                items: selectItems(card_key, reactions_data),
-                onSelect: function (a) {
-                    try { Lampa.Controller.toggle('content'); } catch (err) {}
-
-                    if (voted(card_key, a.type)) {
-                        noty(t('ready'));
-                        return;
-                    }
-
-                    sendReaction(card_key, a.type, function () {
-                        voted(card_key, a.type, true);
-
-                        var found = reactions_data.filter(function (r) { return r.type === a.type; })[0];
-                        if (found) found.counter = (parseInt(found.counter, 10) || 0) + 1;
-                        else reactions_data.push({ type: a.type, counter: 1 });
-
-                        var fresh_row = buildRow(reactions_data, card_key);
-                        row.replaceWith(fresh_row);
-                        row = fresh_row;
-                    }, function () {
-                        noty(t('fail'));
-                    });
-                },
-                onBack: function () {
-                    try { Lampa.Controller.toggle('content'); } catch (err) {}
-                }
-            });
+            loaded = true;
+            sort();
+        }, function () {
+            if (alive()) {
+                row.addClass('cub-reactions--error');
+                row.attr('title', 'Не вдалося завантажити реакції');
+            }
         });
     }
 
     function start() {
-        try {
-            Lampa.Listener.follow('full', function (e) {
-                if (e.type === 'complite') onFullCard(e);
-            });
-        } catch (e) {}
+        if (started) return;
+        started = true;
+        if (!document.getElementById('cub_reactions_style')) {
+            var style = document.createElement('style');
+            style.id = 'cub_reactions_style';
+            style.textContent =
+                '.cub-reactions-container{display:flex;flex-wrap:wrap;align-items:center;margin:1.2em -0.3em;width:100%}' +
+                '.cub-reactions-container .cub-reaction-item{display:inline-flex;align-items:center;justify-content:center;margin:0.3em;padding:0.45em 0.95em;background:rgba(255,255,255,0.12);border-radius:2em;color:#fff;font-size:1.1em;font-weight:500;cursor:pointer;transition:background-color .2s,border-color .2s;user-select:none;border:1px solid transparent}' +
+                '.cub-reactions-container .cub-reaction-item.focus{background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.8)}' +
+                '.cub-reactions-container .reaction--voted{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.5)}' +
+                '.cub-reactions-container .cub-reaction-item__icon{width:1.3em;height:1.3em;object-fit:contain;display:block;opacity:1;margin-right:.5em}' +
+                '.cub-reactions-container .cub-reaction-item__count{line-height:1}' +
+                '.cub-reactions--error .cub-reaction-item__count{visibility:hidden}';
+            document.head.appendChild(style);
+        }
+        Lampa.Listener.follow('full', function (event) {
+            if (event.type === 'complite' && event.data && event.object && event.object.activity) {
+                render(event.data.movie, event.object.activity.render());
+            }
+        });
     }
 
     if (window.appready) start();
-    else {
-        try {
-            Lampa.Listener.follow('app', function (e) {
-                if (e.type === 'ready') start();
-            });
-        } catch (e) {}
-    }
+    else Lampa.Listener.follow('app', function (event) {
+        if (event.type === 'ready') start();
+    });
 })();
+
