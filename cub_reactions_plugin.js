@@ -50,22 +50,35 @@
         var entries = [];
         var pending = false;
         var loaded = false;
-        if (buttons.length) buttons.before(row);
+        // Vision owns add-on placement; do not add extra content below its hero.
+        var hero = (buttons.length ? buttons : details).closest('.full-start-new, .full-start, .full-descr');
+        if (buttons.length && (document.body.classList.contains('khv-apple-movie') || root.find('[data-khv-movie]').length)) buttons.before(row);
+        else if (hero.length) hero.after(row);
+        else if (buttons.length) buttons.after(row);
         else details.after(row);
 
         function alive() { return document.documentElement.contains(row[0]); }
+        row.attr('data-cub-card', key);
+        function copies() { return $('.reactions--plugin[data-cub-card="' + key + '"]'); }
         function sort() {
             entries.sort(function (a, b) { return b.count - a.count || a.order - b.order; });
-            entries.forEach(function (entry) { row.append(entry.element); });
+            copies().each(function () {
+                var target = $(this);
+                entries.forEach(function (entry) {
+                    target.append(target.find('[data-cub-type="' + entry.type + '"]'));
+                });
+            });
         }
         function refresh(entry) {
-            entry.element.attr('data-count', entry.count);
-            entry.element.find('.cub-reaction-item__count').text(number(entry.count));
+            var items = copies().find('[data-cub-type="' + entry.type + '"]');
+            items.attr('data-count', entry.count);
+            items.find('.cub-reaction-item__count').text(number(entry.count));
         }
 
         TYPES.forEach(function (type, order) {
             var item = $('<div class="cub-reaction-item selector reaction reaction--' + type + '" role="button"></div>');
             item.attr('title', LABELS[type]).attr('aria-label', LABELS[type]);
+            item.attr('data-cub-type', type);
             item.append($('<img class="cub-reaction-item__icon" alt="">').attr('src', ICONS[type]));
             item.append('<span class="cub-reaction-item__count">0</span>');
             var entry = {type: type, order: order, count: 0, element: item};
@@ -80,8 +93,8 @@
                     if (!alive()) return;
                     entry.count++;
                     refresh(entry);
-                    row.find('.cub-reaction-item').removeClass('reaction--voted');
-                    item.addClass('reaction--voted');
+                    copies().find('.cub-reaction-item').removeClass('reaction--voted');
+                    copies().find('[data-cub-type="' + type + '"]').addClass('reaction--voted');
                     sort();
                     Lampa.Noty.show('Реакція збережена');
                 }, function () {
@@ -121,7 +134,7 @@
             var style = document.createElement('style');
             style.id = 'cub_reactions_style';
             style.textContent =
-                '.cub-reactions-container{display:flex;flex-wrap:wrap;align-items:center;margin:1.2em -0.3em;width:100%}' +
+                '.cub-reactions-container{display:flex;flex-wrap:wrap;align-items:center;margin:.8em 0;width:100%;box-sizing:border-box}' +
                 '.cub-reactions-container .cub-reaction-item{display:inline-flex;align-items:center;justify-content:center;margin:0.3em;padding:0.45em 0.95em;background:rgba(255,255,255,0.12);border-radius:2em;color:#fff;font-size:1.1em;font-weight:500;cursor:pointer;transition:background-color .2s,border-color .2s;user-select:none;border:1px solid transparent}' +
                 '.cub-reactions-container .cub-reaction-item.focus{background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.8)}' +
                 '.cub-reactions-container .reaction--voted{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.5)}' +
