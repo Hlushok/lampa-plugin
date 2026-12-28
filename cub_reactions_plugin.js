@@ -131,12 +131,13 @@
             var style = document.createElement('style');
             style.id = 'cub_reactions_style';
             style.textContent =
-                '.cub-reactions-container{display:flex;flex-wrap:wrap;align-items:center;margin:.8em 0;width:100%;box-sizing:border-box}' +
-                '.cub-reactions-container .cub-reaction-item{display:inline-flex;align-items:center;justify-content:center;margin:0.3em;padding:0.45em 0.95em;background:rgba(255,255,255,0.12);border-radius:2em;color:#fff;font-size:1.1em;font-weight:500;cursor:pointer;transition:background-color .2s,border-color .2s;user-select:none;border:1px solid transparent}' +
+                '.cub-reactions-container{display:flex;flex-wrap:nowrap;align-items:center;margin:.8em 0;width:100%;box-sizing:border-box}' +
+                '.cub-reactions-container .cub-reaction-item{display:inline-flex;flex:1 1 0;min-width:0;box-sizing:border-box;align-items:center;justify-content:center;margin:.2em;padding:.45em .4em;background:rgba(255,255,255,.12);border-radius:2em;color:#fff;font-size:1em;font-weight:500;cursor:pointer;transition:background-color .2s,border-color .2s;user-select:none;border:1px solid transparent}' +
                 '.cub-reactions-container .cub-reaction-item.focus{background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.8)}' +
                 '.cub-reactions-container .reaction--voted{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.5)}' +
-                '.cub-reactions-container .cub-reaction-item__icon{width:1.3em;height:1.3em;object-fit:contain;display:block;opacity:1;margin-right:.5em}' +
-                '.cub-reactions-container .cub-reaction-item__count{line-height:1}' +
+                '.cub-reactions-container .cub-reaction-item__icon{flex-shrink:0;width:1.2em;height:1.2em;object-fit:contain;display:block;opacity:1;margin-right:.3em}' +
+                '.cub-reactions-container .cub-reaction-item__count{line-height:1;white-space:nowrap}' +
+                '@media(max-width:420px){.cub-reactions-container .cub-reaction-item{font-size:.8em;margin:.1em;padding:.4em .15em}.cub-reactions-container .cub-reaction-item__icon{width:1em;height:1em;margin-right:.2em}}' +
                 '.cub-reactions--error .cub-reaction-item__count{visibility:hidden}';
             document.head.appendChild(style);
         }
